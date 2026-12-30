@@ -600,9 +600,9 @@ function zoneAt(A,t){const k=A.kf;let i=0;while(i<k.length-2&&t>=k[i+1].t)i++;co
 function embers(A,t){if(A.calm)return null;/* marked blasts every 15 s */const i=Math.floor((t-38)/15);if(i<0)return null;const at=38+i*15;if(t>at+3.6)return null;
  const r=rng(A.sd*7+i),z=zoneAt(A,at),n=Math.min(60,26+i*3),l=[];for(let k=0;k<n;k++){const a=r()*TAU,d=z.r*.9*Math.sqrt(r());l.push({x:z.x+Math.cos(a)*d,y:z.y+Math.sin(a)*d,r:72})}
  return{i,l,u:(t-at)/2.8}}
-function loot(id,tier){const r=rng(M.A.sd*31+id*977),q=r(),o={};
- if(tier){o.w=[1,2,3,6,8,7,3,10,10,11,12,12,13,16,16][Math.floor(q*15)];const k=r();k<.32?o.shd=2:k<.68?o.sh=35:o.band=1}
- else if(q<.6)o.w=[1,2,3,4,5,5,6,7,7,8,9,9,10,11,12,13,14,14,16][Math.floor(r()*19)];else if(q<.7)o.shd=1;else if(q<.82)o.band=1;else if(q<.92)o.sh=25;else o.fast=1;return o}
+function loot(id,tier,drop){const r=rng(M.A.sd*31+id*977),q=r(),o={};
+ if(tier){o.w=drop&&rng(M.A.sd*53+id*331)()<1/3?SG:[1,2,3,6,8,7,3,10,10,11,12,12,13][Math.floor(q*13)];const k=r();k<.32?o.shd=2:k<.68?o.sh=35:o.band=1}
+ else if(q<.6)o.w=[1,2,3,4,5,5,6,7,7,8,9,9,10,11,12,13,14,14][Math.floor(r()*18)];else if(q<.7)o.shd=1;else if(q<.82)o.band=1;else if(q<.92)o.sh=25;else o.fast=1;return o}
 
 /* ---------- state ---------- */
 let firstTime=false;try{firstTime=!['thornfall.me','thornfall.xp','thornfall.tut'].some(k=>localStorage.getItem(k))}catch{}
@@ -763,7 +763,7 @@ function common(e,dt){const v=e.inv;for(const k of['cd','dash','dcd','hcd','fast
  const z=zoneAt(M.A,pt());if(!e.z&&hyp(e.x-z.x,e.y-z.y)>z.r){hurt(e,(pt()<180?4:pt()<320?8:14)*dt,-1);if(!e.al)return}
  const cf_=c=>!M.taken.has(c.id)&&pt()>=c.at&&hyp(c.x-e.x,c.y-e.y)<42,c=e.z?null:at(M.A.cg,e.x,e.y).find(cf_)||M.A.dyn.find(cf_);
  if(c){if(v.oc!==c.id){v.oc=c.id;v.open=0}v.open+=dt;if(v.open>.45){v.open=0;v.oc=null;M.taken.add(c.id);(e.bot?M.bgot:M.got).push(c.id);
-  const l=c.give?{...c.give}:loot(c.id,c.tier);let s=[];
+  const l=c.give?{...c.give}:loot(c.id,c.tier,c.drop);let s=[];
   if(l.w&&v.ow.has(l.w)){l.w=0;l.band=(l.band||0)+1}
   if(l.w&&!e.bot&&v.ow.size>=GMAX){gwPut(c.x,c.y,l.w);l.w=0}
   if(l.w){if(v.ow.size>4){const low=[...v.ow].filter(w=>w&&w!==e.w).sort((a,b)=>RANK[a]-RANK[b])[0];v.ow.delete(low)}v.ow.add(l.w);s.push(W[l.w].n);if(RANK[l.w]>RANK[e.w])e.w=l.w}
@@ -847,7 +847,7 @@ function init3(){try{R3=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catc
 const wIcon=(c,i)=>{c.translate(i===SG?100:i?128:75,i===3?40:36);c.rotate(-Math.PI/2);i===SG?c.scale(-.48,.48):c.scale(i===3?.42:.62,i===3?.42:.62);if(i===3){c.translate(30,-120)}i?weapon(c,i):glove(c,0,0,2.6,1.57)};
 /* ---------- weapons on the ground: anyone can drop one, pick one up, or swap it for the one in their hands ---------- */
 const GWR=52,GMAX=5;let gwNow=null,gwM=[],gwT=[],gwC=null;
-function gwInit(){M.gw=new Map();M.gone=new Set();M.gd=[];M.gp=[];M.gs=0;const A=M.A,r=rng(A.sd*53+A.mp+7),n=A.big?300:70,l=[1,2,4,5,5,6,7,8,9,10,11,12,13,14,3,16];
+function gwInit(){M.gw=new Map();M.gone=new Set();M.gd=[];M.gp=[];M.gs=0;const A=M.A,r=rng(A.sd*53+A.mp+7),n=A.big?300:70,l=[1,2,4,5,5,6,7,8,9,10,11,12,13,14,3];
  for(let i=0,k=0;i<n*6&&k<n;i++){const a=r()*TAU,d=650+(A.big?500:0)+(A.R*.86-650)*Math.sqrt(r()),x=Math.round(Math.cos(a)*d),y=Math.round(Math.sin(a)*d),w=l[Math.floor(r()*l.length)],c={x,y};if(at(A.gs,x,y).some(o=>hyp(o.x-x,o.y-y)<o.r+30)||A.pond.some(o=>hyp(o.x-x,o.y-y)<o.r+20)||at(A.cg,x,y).some(o=>hyp(o.x-x,o.y-y)<90))continue;pushOut(A,c,30);if(c.x!==x||c.y!==y)continue;M.gw.set(k,{id:k,x,y,w});k++}}
 /* what I drop and take is sent as two short lists; every screen keeps its own copy of what is lying about */
 function gwPut(x,y,w){const id=(M.my+2)*1000+(M.gs=(M.gs+1)%1000),c={x,y};pushOut(M.A,c,14);const o=[id,Math.round(c.x),Math.round(c.y),w];M.gd=[...M.gd,o].slice(-24);M.gw.set(id,{id,x:o[1],y:o[2],w,t:M.T})}
@@ -1560,7 +1560,7 @@ const TUT=[
  {t:'Change weapon',k:'Turn the mouse wheel, or press Q or a number key, to change weapon. Pick the axe.',p:'Tap the axe at the bottom of the screen to change weapon.',go:m=>{m.w=3},ok:m=>m.w===2},
  {t:'Swap weapons',k:'There is a sword on the ground. Hold the axe, walk up to the sword and press R. It takes the same slot as the axe.',p:'There is a sword on the ground. Hold the axe, walk up to the sword and tap Swap. It takes the same slot as the axe.',go:m=>{m.w=2;const[x,y]=ahead(m,130,.2);M.tut.sw=0;M.gw.set(1,{id:1,x,y,w:10});M.tut.at=[x,y]},ok:m=>m.inv.ow.has(10)},
  {t:'Drop a weapon',k:'Press G to drop the weapon in your hands. You can pick it up again with R, and so can anyone else.',p:'Tap Drop at the bottom to drop the weapon in your hands. You can pick it up again, and so can anyone else.',go:(m,s)=>{if(!m.w)m.w=owned(m).find(w=>w)||0;s.n=m.inv.ow.size},ok:(m,s)=>m.inv.ow.size<s.n},
- {t:'Shoot the shotgun',k:'Here is a shotgun. It is strong up close and weak far away. Get near the dummy, aim and click. Hit it 2 times.',p:'Here is a shotgun. It is strong up close and weak far away. Get near the dummy, aim and tap Attack. Hit it 2 times.',go:(m,s)=>{tutGive(m,16);m.w=16;s.n=0;slotKey="";ui();const d=M.ents[1];[d.x,d.y]=ahead(m,170,.15);M.tut.dum=d},ok:(m,s)=>s.n>=2,pr:s=>s.n/2},
+ {t:'Shoot the shotgun',k:'Here is a shotgun. It is strong up close and weak far away. In a match, only balloon crates can have one. Get near the dummy, aim and click. Hit it 2 times.',p:'Here is a shotgun. It is strong up close and weak far away. In a match, only balloon crates can have one. Get near the dummy, aim and tap Attack. Hit it 2 times.',go:(m,s)=>{tutGive(m,16);m.w=16;s.n=0;slotKey="";ui();const d=M.ents[1];[d.x,d.y]=ahead(m,170,.15);M.tut.dum=d},ok:(m,s)=>s.n>=2,pr:s=>s.n/2},
  {t:'Throw a pie',k:'Pies fly slowly and drop, so aim a little high. Click to throw one at the dummy.',p:'Pies fly slowly and drop, so aim a little high. Tap Attack to throw one at the dummy.',go:(m,s)=>{tutGive(m,14);m.w=14;s.n=0;slotKey="";ui();const d=M.ents[1];[d.x,d.y]=ahead(m,170,.1);M.tut.dum=d},ok:(m,s)=>s.n>=1},
  {t:'Block with a shield',k:'You have a shield now. Hold the right mouse button or F to block hits from the front.',p:'You have a shield now. Hold Block to stop hits from the front.',go:m=>{m.inv.shd=1;m.inv.shp=SHP[1];if(draws(m.w))m.w=owned(m).find(w=>w&&!two(w))||0;slotKey='';ui()},ok:(m,s)=>{s.n=(s.n||0)+(m.inv.bl?s.dt:0);return s.n>.7},pr:s=>(s.n||0)/.7},
  {t:'Heal',k:'You are hurt! Press E to put on a bandage. It takes 3 seconds, and attacking or getting hit stops it.',p:'You are hurt! Tap Heal to put on a bandage. It takes 3 seconds, and attacking or getting hit stops it.',go:m=>{m.hp=45;m.inv.band=Math.max(1,m.inv.band);m.inv.hcd=0},ok:m=>{if(m.hp<=45&&!m.inv.band)m.inv.band=1;return m.hp>60}},
