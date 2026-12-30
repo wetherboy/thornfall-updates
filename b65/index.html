@@ -216,7 +216,7 @@ body.rkon #lmap .row,body.rkon #bots{display:none!important}#rks{display:grid;gr
 #sub{left:50%;transform:translateX(-50%);top:calc(15% + 92px);font-size:18px;padding:7px 14px 3px;width:max-content;max-width:92vw;text-align:center}#sub:empty{display:none}#ban.long{font-size:clamp(23px,3.5vw,46px);-webkit-text-stroke-width:7px;line-height:1.12;left:190px;right:190px;text-wrap:balance}#ban.low{top:auto;bottom:82px}#sub.low{top:auto!important;bottom:28px}@media(max-width:700px){body:not(.lob) #team{top:176px;left:14px;width:132px}div#feed{right:14px;top:118px}}@media(max-height:480px){body:not(.lob) #team{top:106px}}@media(max-width:760px){#ban.long{left:10px;right:10px}#ban.low{bottom:236px}#sub.low{bottom:188px}}
 #bar{left:24px;bottom:24px;width:min(430px,calc(100vw - 24px));padding:8px}
 .m{height:22px;background:#fff;border:3px solid var(--ink);border-radius:8px;overflow:hidden;position:relative}.m i{display:block;height:100%;background:var(--ink)}.m b{position:absolute;inset:0;text-align:center;font-size:14px;line-height:19px;color:#fff;mix-blend-mode:difference}
-#sta{height:20px;margin-top:4px}#sta i,#stmid i{background:#8c8c8c;transition:none}.col #sta i,.col #stmid i{background:#e2ab35}#sta b,#stmid b{mix-blend-mode:normal;color:#fff;-webkit-text-stroke:4px #0e0e0e;paint-order:stroke fill;font-size:13px;line-height:14px}#sta.low i,#stmid.low i{animation:staB .4s steps(2) infinite;background:#0e0e0e}.col #sta.low i,.col #stmid.low i{background:#c8402f}@keyframes staB{50%{opacity:.25}}#stmid{position:fixed;z-index:4;left:50%;top:62%;width:min(230px,46vw);height:24px;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .25s}#stmid.on{opacity:1}body.lob #stmid,body.boxon #stmid{display:none}#stmid b{font-size:14px;line-height:18px}@media(max-height:480px){#stmid{display:none}}#arm{height:11px;margin-bottom:4px}#arm i{background:repeating-linear-gradient(120deg,#0e0e0e 0 3px,#fff 3px 7px)}
+body:not(.col):not(.lob) :is(.hud.card,#map,#wcd,#gear,#quit,#mute,#stmid){filter:brightness(.84)}#sta{height:20px;margin-top:4px}#sta i,#stmid i{background:#8c8c8c;transition:none}.col #sta i,.col #stmid i{background:#e2ab35}#sta b,#stmid b{mix-blend-mode:normal;color:#fff;-webkit-text-stroke:4px #0e0e0e;paint-order:stroke fill;font-size:13px;line-height:14px}#sta.low i,#stmid.low i{animation:staB .4s steps(2) infinite;background:#0e0e0e}.col #sta.low i,.col #stmid.low i{background:#c8402f}@keyframes staB{50%{opacity:.25}}#stmid{position:fixed;z-index:4;left:50%;top:62%;width:min(230px,46vw);height:24px;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .25s}#stmid.on{opacity:1}body.lob #stmid,body.boxon #stmid{display:none}#stmid b{font-size:14px;line-height:18px}@media(max-height:480px){#stmid{display:none}}#arm{height:11px;margin-bottom:4px}#arm i{background:repeating-linear-gradient(120deg,#0e0e0e 0 3px,#fff 3px 7px)}
 #bar{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 8px;align-items:center}#bar[hidden]{display:none}#face{width:62px;height:62px;background:#8f8f8f;border:3px solid var(--ink);border-radius:10px}#slots{grid-column:1/-1}
 #slots{display:flex;gap:5px;margin-top:6px}#slots button{pointer-events:auto;flex:1;padding:2px 1px 0;font-size:13px;line-height:1.1;min-height:52px;border-width:2px;overflow:hidden}#slots img{display:block;height:30px;margin:0 auto 2px}#slots button.on{background:var(--ink);color:#fff}#slots .on img{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
 #mute{position:fixed;right:24px;bottom:24px;font-size:14px;padding:2px 10px 0}
@@ -260,7 +260,7 @@ body.col{--ink:#1f1512;--paper:#f3e6c8;--mid:#e3cb98;--soft:#5d4837;background:#
 <div id="set" hidden><div id="setc" role="dialog" aria-modal="true" aria-labelledby="seth"><h2 id="seth">Settings</h2>
  <fieldset><legend>Picture</legend><div class="look"><button data-look="1">Color</button><button data-look="0">Black and white</button></div></fieldset>
  <fieldset><legend>View <span class="kh">or press V in a match</span></legend><div class="look"><button data-view="0">First person</button><button data-view="1">Third person</button></div></fieldset>
- <div class="sl"><label for="s-bri">Brightness</label><output id="o-bri"></output><input type="range" id="s-bri" min="50" max="150" step="5"></div>
+ <div class="sl"><label for="s-brt">Brightness</label><output id="o-brt"></output><input type="range" id="s-brt" min="50" max="150" step="5"></div>
  <div class="sl"><label for="s-music">Music</label><output id="o-music"></output><input type="range" id="s-music" min="0" max="100" step="5"></div>
  <div class="sl"><label for="s-fx">Sound effects</label><output id="o-fx"></output><input type="range" id="s-fx" min="0" max="100" step="5"></div>
  <div class="sl"><label for="s-sens">Look speed</label><output id="o-sens"></output><input type="range" id="s-sens" min="25" max="250" step="5"></div>
@@ -324,14 +324,14 @@ const hyp=Math.hypot,now=()=>performance.now();
 const adiff=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
 
 /* ---------- settings, remembered on this device ---------- */
-const SETKEY='thornfall.set',SET={col:0,music:60,fx:100,sens:100,shake:1,view:0,fov1:110,rum:1,bri:100};
+const SETKEY='thornfall.set',SET={col:0,music:60,fx:100,sens:100,shake:1,view:0,fov1:110,rum:1,brt:100};
 try{const q=JSON.parse(localStorage.getItem(SETKEY)||'{}');for(const k in SET)if(typeof q[k]==='number'&&isFinite(q[k]))SET[k]=q[k]}catch{}
 /* ---------- numbers from the debug panel. The ones that change the fight only count while you play without other people ---------- */
 const DBKEY='thornfall.debug',DB0={back:172,up:84,side:0,fov3:73,hand:1,shk:1,spd:1,dash:1,botspd:1,dmg:1,botdmg:1,kb:1,ink:1,god:0,freeze:0},DB={...DB0,w:{}};
 /* saved debug numbers count only on the game maker's device, once the code is checked */
 const loadDb=()=>{try{const q=JSON.parse(localStorage.getItem(DBKEY)||'{}');for(const k in DB0)if(typeof q[k]==='number'&&isFinite(q[k]))DB[k]=q[k];for(const i in q.w||{})if(W[i])for(const f of['d','reach','cd','kb','v'])if(W[i][f]!=null&&q.w[i]&&typeof q.w[i][f]==='number'&&isFinite(q.w[i][f]))(DB.w[i]||(DB.w[i]={}))[f]=Math.max(f==='cd'?.05:0,q.w[i][f])}catch{}};
 const W0=W.map(w=>({...w})),alone=()=>!M||M.roster.length<2,G=k=>alone()?DB[k]:DB0[k],syncW=()=>W0.forEach((w,i)=>Object.assign(W[i],w,alone()?DB.w[i]:null));
-SET.music=Math.min(100,Math.max(0,SET.music));SET.fx=Math.min(100,Math.max(0,SET.fx));SET.sens=Math.min(250,Math.max(25,SET.sens));SET.bri=Math.min(150,Math.max(50,SET.bri));
+SET.music=Math.min(100,Math.max(0,SET.music));SET.fx=Math.min(100,Math.max(0,SET.fx));SET.sens=Math.min(250,Math.max(25,SET.sens));SET.brt=Math.min(150,Math.max(50,SET.brt));
 let COL=!!SET.col;document.body.classList.toggle('col',COL);
 
 /* ---------- colour: every drawing is made in greys. In colour mode each grey is swapped for a faded paint as it goes on ---------- */
@@ -2448,12 +2448,12 @@ function lens(w,h,dpr){card3(w,h,dpr);const W2=w*dpr|0,H2=h*dpr|0;if(!pm){ps=new
  vec2 b=px*(.35+r*1.3);vec3 a=S(p)*.6+(S(p+b*vec2(1.,.6))+S(p+b*vec2(-1.,.6))+S(p+b*vec2(.6,-1.))+S(p+b*vec2(-.6,-1.)))*.1;
  vec3 g=(S(p+px*vec2(9.,0.))+S(p-px*vec2(9.,0.))+S(p+px*vec2(0.,9.))+S(p-px*vec2(0.,9.)))*.25;
  float l=dot(a,vec3(.3333));float hl=max(0.,dot(g,vec3(.3333))-.55);l=mix(l,l*l*(3.-2.*l),.45)+hl*.32+S(p-vec2(.009,0.)).r*.02;
- l*=1.04-.07*r*r;l=clamp((l-.06)/.82,0.,1.);l=mix(l,l*l*(3.-2.*l),.85);l*=.9*(1.-.07*r*r);
+ l*=1.04-.07*r*r;l=clamp((l-.06)/.82,0.,1.);l=mix(l,l*l*(3.-2.*l),.7);l=l<.3?l:.3+.42*(1.-exp(-(l-.3)/.42));l*=1.-.07*r*r;l=pow(max(l,0.),.64);
  /* colour: old printed film, a little grey, a little warm, blacks never quite black */
  float y=max(.004,dot(a,vec3(.3,.59,.11)));float y2=mix(y,y*y*(3.-2.*y),.32)+hl*.2;vec3 q=a*(y2/y);q=mix(vec3(dot(q,vec3(.3,.59,.11))),q,.8);q=q*vec3(1.02,1.,.95)+vec3(.05,.045,.045);q*=1.04-.1*r*r;
  gl_FragColor=vec4(pow(max(vec3(0.),mix(vec3(l),q,col)),vec3(br)),1.);}`});const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),pm);q.frustumCulled=false;ps.add(q)}
  if(!RT||RT.width!==W2||RT.height!==H2){RT&&RT.dispose();const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter};RT=R3.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(W2,H2,o):new THREE.WebGLRenderTarget(W2,H2,o);if('samples'in RT)RT.samples=4;pm.uniforms.t.value=RT.texture;pm.uniforms.px.value.set(2/W2,2/H2)}
- if(!mq.matches)pm.uniforms.tm.value=beatT;UBR.value=Math.pow(100/clamp(SET.bri||100,50,150),1.1);R3.setRenderTarget(RT);R3.render(sc,cm);if(rigOn){R3.autoClear=false;R3.clearDepth();R3.render(vs,vc);R3.autoClear=true}R3.setRenderTarget(null);R3.render(ps,pc)}
+ if(!mq.matches)pm.uniforms.tm.value=beatT;UBR.value=Math.pow(100/clamp(SET.brt||100,50,150),1.1);R3.setRenderTarget(RT);R3.render(sc,cm);if(rigOn){R3.autoClear=false;R3.clearDepth();R3.render(vs,vc);R3.autoClear=true}R3.setRenderTarget(null);R3.render(ps,pc)}
 /* where a projected point ends up on the bulged glass */
 const bulge=v=>{const x=v.x*(1+2*LK),y=v.y*(1+2*LK);let q=1;for(let i=0;i<6;i++)q=1/(1+LK*(x*x+y*y)*q*q);v.x=x*q;v.y=y*q;return v};
 /* the lobby: you stand in front, the party lines up beside and behind you, and arrivals pop in with smoke */
@@ -2940,14 +2940,14 @@ document.body.classList.toggle('tp',!!SET.view);
 const saveSet=()=>{try{localStorage.setItem(SETKEY,JSON.stringify(SET))}catch{}};
 function applyLook(){COL=!!SET.col;UC.value=COL?1:0;document.body.classList.toggle('col',COL);for(const k in PROPS)if(TX[k]){TX[k].image=PROPS[k]();TX[k].needsUpdate=true}SPL=[0,1,2].map(splatArt);sg3.forEach((q,i)=>{q.image=SPL[i];q.needsUpdate=true});
  grpA=null;for(const s of entM)s.id=null;hud.b=-1;slotKey='';icons();showPick();showCols();viewArt();showSet()}
-function showSet(){for(const b of document.querySelectorAll('[data-look]'))b.ariaPressed=String(+b.dataset.look===+COL);for(const b of document.querySelectorAll('[data-view]'))b.ariaPressed=String(+b.dataset.view===+!!SET.view);for(const[k,u]of[['music','%'],['fx','%'],['sens','%'],['bri','%']]){$('s-'+k).value=SET[k];$('o-'+k).textContent=SET[k]?SET[k]+u:'Off'}$('s-shake').checked=!!SET.shake;$('s-rum').checked=!!SET.rum;$('lv').hidden=!M||M.ph==='end';$('tut2').hidden=!!M}
+function showSet(){for(const b of document.querySelectorAll('[data-look]'))b.ariaPressed=String(+b.dataset.look===+COL);for(const b of document.querySelectorAll('[data-view]'))b.ariaPressed=String(+b.dataset.view===+!!SET.view);for(const[k,u]of[['music','%'],['fx','%'],['sens','%'],['brt','%']]){$('s-'+k).value=SET[k];$('o-'+k).textContent=SET[k]?SET[k]+u:'Off'}$('s-shake').checked=!!SET.shake;$('s-rum').checked=!!SET.rum;$('lv').hidden=!M||M.ph==='end';$('tut2').hidden=!!M}
 for(const b of document.querySelectorAll('[data-look]')){const o=COL;COL=b.dataset.look==='1';b.prepend(mk(300,170,c=>{c.fillStyle=COL?'#94b8b4':'#a8a8a8';c.fillRect(0,0,300,170);c.fillStyle=COL?'#a3b27a':'#cfcfcf';c.fillRect(0,120,300,50);c.save();c.translate(-8,2);c.scale(.24,.24);c.drawImage(inHue(TREE,()=>treeArt(0)),0,0);c.restore();c.save();c.translate(100,4);c.scale(.5,.5);critter(c,{c:0,d:.25,walk:.6,mv:0,sw:0,w:10,hit:false,dead:0,t:0,hp:100});c.restore();c.save();c.translate(205,28);c.scale(.22,.22);c.drawImage(inHue(TREE,()=>treeArt(1)),0,0);c.restore()}));COL=o;b.onclick=()=>{SET.col=+b.dataset.look;saveSet();applyLook()}}
 /* the two views, drawn again when the look changes */
 function setView(v){SET.view=v?1:0;document.body.classList.toggle('tp',!!v);vm.back=vm.up=null;vm.k=vm.ks=0;vm.arc=vm.muz=null;for(const s of entM)s.id=null;saveSet();showSet()}
 function viewArt(){for(const b of document.querySelectorAll('[data-view]')){b.querySelector('canvas')?.remove();const t=b.dataset.view==='1',who=(c,k,d,x,y,s,w)=>{c.save();c.translate(x,y);c.scale(s,s);critter(c,{c:k,d,walk:.6,mv:0,sw:0,w,hit:false,dead:0,t:0,hp:100});c.restore()};
  b.prepend(mk(300,130,c=>{c.fillStyle=COL?'#94b8b4':'#a8a8a8';c.fillRect(0,0,300,130);c.fillStyle=COL?'#a3b27a':'#cfcfcf';c.fillRect(0,74,300,56);who(c,1,1.57,122,14,.3,10);if(t)who(c,me.c,-1.57,102,12,.5,10);else for(const x of[56,244])glove(c,x,112,2.1)}));b.onclick=()=>setView(t)}}
 viewArt();
-for(const k of['music','fx','sens','bri'])$('s-'+k).oninput=e=>{SET[k]=+e.target.value;saveSet();showSet();if(k==='music'&&SET.music&&(muted||quiet))$('mute').textContent=(muted=quiet=false,'Sound on')};
+for(const k of['music','fx','sens','brt'])$('s-'+k).oninput=e=>{SET[k]=+e.target.value;saveSet();showSet();if(k==='music'&&SET.music&&(muted||quiet))$('mute').textContent=(muted=quiet=false,'Sound on')};
 $('s-fx').onchange=()=>snd('pick');$('s-shake').onchange=e=>{SET.shake=e.target.checked?1:0;saveSet()};
 const openSet=o=>{$('set').hidden=!o;if(o){unlock();keys={};showSet();$('setx').focus()}else $('gear').focus()};
 $('gear').onclick=()=>{snd('');openSet(true)};$('setx').onclick=()=>openSet(false);$('set').onclick=e=>{if(e.target===$('set'))openSet(false)};
