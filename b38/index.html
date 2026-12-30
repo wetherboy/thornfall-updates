@@ -723,9 +723,9 @@ let room=null,live=false,M=null,maxId=0,LA=null,mapI=0,ready=false,cdAt=0,party=
 const cleanName=s=>String(s??'').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').slice(0,14)||'Player';
 const peers=()=>room&&live?room.peers().filter(p=>p.kind==='viewer'):[];
 const myPeer=()=>{const p=peers().find(p=>p.sameTab);return p?p.peer:'solo'};
-const lobbyFolk=()=>{const l=peers().map(p=>({peer:p.peer,me:p.sameTab,n:p.sameTab?me.n:cleanName(p.presence.n),c:p.sameTab?me.c:num(p.presence.c,0,7)|0,sk:p.sameTab?me.sk:skOf(p.presence.sk),in:p.sameTab||p.presence.in===1&&Date.now()-p.updatedAt<12000,rd:p.sameTab?ready:p.presence.rd===1,pl:!p.sameTab&&p.presence.pl===1&&Date.now()-p.updatedAt<12000,jt:p.sameTab?joinT:num(p.presence.jt,0,9e15,9e15),cf:p.sameTab?null:p.presence.cf,ok:p.sameTab||p.presence.n!=null})).filter(p=>p.ok);
- return l.some(p=>p.me)?l:[{peer:'solo',me:true,n:me.n,c:me.c,sk:me.sk,in:true,rd:ready,jt:joinT},...l]};
-const leaderOf=f=>f.filter(p=>p.in).sort((a,b)=>a.jt-b.jt||(a.peer<b.peer?-1:1))[0]||f[0];
+const lobbyFolk=()=>{const l=peers().map(p=>({peer:p.peer,me:p.sameTab,n:p.sameTab?me.n:cleanName(p.presence.n),c:p.sameTab?me.c:num(p.presence.c,0,7)|0,sk:p.sameTab?me.sk:skOf(p.presence.sk),in:p.sameTab||p.presence.in===1&&Date.now()-p.updatedAt<12000,rd:p.sameTab?ready:p.presence.rd===1,fh:p.sameTab?(Q&&Q.fh?1:0):p.presence.fh===1?1:0,pl:!p.sameTab&&p.presence.pl===1&&Date.now()-p.updatedAt<12000,jt:p.sameTab?joinT:num(p.presence.jt,0,9e15,9e15),cf:p.sameTab?null:p.presence.cf,ok:p.sameTab||p.presence.n!=null})).filter(p=>p.ok);
+ return l.some(p=>p.me)?l:[{peer:'solo',fh:0,me:true,n:me.n,c:me.c,sk:me.sk,in:true,rd:ready,jt:joinT},...l]};
+const leaderOf=f=>f.filter(p=>p.in).sort((a,b)=>b.fh-a.fh||a.jt-b.jt||(a.peer<b.peer?-1:1))[0]||f[0];
 
 function newInv(w=0){return{ow:new Set([0,w]),band:0,fast:0,cd:0,dash:0,dcd:0,hcd:0,open:0,oc:null,kx:0,ky:0,jam:0,shd:0,shp:0,bl:0,think:0,stuck:0}}
 function begin(h,host){
@@ -864,7 +864,7 @@ const bossPic=(i,op)=>mk(120,150,c=>{c.scale(.47,.47);c.translate(0,-4);bossArt(
 
 function startMatch(){if(gm===4){ready=false;startBox(bxPick);return}
  if(M&&M.ph==='play')return;snd('');
- const folk=lobbyFolk().filter(p=>p.in&&!p.pl).slice(0,MODES[gm].k),lv=gm===3?Math.max(1,+$('bots').value):+$('bots').value;if(!folk.some(p=>p.me))return;
+ const folk=lobbyFolk().filter(p=>p.in&&!p.pl&&(p.me||p.rd)).slice(0,MODES[gm].k),lv=gm===3?Math.max(1,+$('bots').value):+$('bots').value;if(!folk.some(p=>p.me))return;
  if(!lv&&folk.length<2){ready=false;note('You need at least one friend here to play without bots.');return}
  if(gm===1&&!lv&&folk.length<3){ready=false;note('Zombies needs at least three players, or turn bots on.');return}
  let mp=mapI;if(rnd)do mp=Math.random()*TH.length|0;while(mp===lastMap);lastMap=mp;
@@ -876,7 +876,7 @@ const unpack=s=>{if(typeof s==='string'&&s.includes(':')){for(const q of s.split
 function sendBots(){const l=M.ents.filter(e=>e.bot);if(!M.A.big)return l;const ps=M.ents.filter(e=>!e.bot&&e.al),far=e=>Math.min(...ps.map(p=>hyp(p.x-e.x,p.y-e.y)),e.al?9e4:9e5),n=l.map(e=>[far(e),e]).filter(q=>q[0]<1900).sort((a,b)=>a[0]-b[0]).slice(0,18).map(q=>q[1]),o=new Set(n);M.rb=M.rb||0;for(let i=0;i<10;i++)o.add(l[M.rb++%l.length]);return[...o].filter(Boolean)}
 function publish(force){
  if(!room||!live)return;const t=now();if(!force&&t-lastSend<(M&&M.ph==='play'?66:1500))return;lastSend=t;
- const f=v=>Math.round(v),o={n:me.n,c:me.c,sk:me.sk,in:document.hidden||M&&M.box?0:1,rd:ready?1:0,pl:M&&!M.tut&&!M.box&&M.ph==='play'?1:0,jt:joinT,hb:Math.floor(Date.now()/2000)%1e6,cf:[mapI,+$('bots').value,rnd?1:0,gm===4?0:gm],v:null,s:null,g:null,h:null};
+ const f=v=>Math.round(v),o={n:me.n,c:me.c,sk:me.sk,in:document.hidden||M&&M.box?0:1,rd:ready?1:0,fh:Q&&Q.fh&&inRoom()?1:null,ql:Q&&Q.fh&&inRoom()?qLeft():null,go:Q&&!inRoom()?(Q.st==='hop'?Q.room:'look'):null,pl:M&&!M.tut&&!M.box&&M.ph==='play'?1:0,jt:joinT,hb:Math.floor(Date.now()/2000)%1e6,cf:[mapI,+$('bots').value,rnd?1:0,gm===4?0:gm],v:null,s:null,g:null,h:null};
  if(M&&!M.tut&&!M.box&&(M.my<0||M.roster.includes(myPeer()))){const e=M.ents[M.my];
   if(e){o.v=[M.id,f(e.x),f(e.y),+e.a.toFixed(2),e.w,f(e.hp),f(e.sh),e.al,e.by,shv(e)+(e.inv.cr?20:0)+(e.inv.hl>0?40:0)+(e.z?80:0)];o.s=M.acts;o.g=pack(M.got);o.gd=M.gd;o.gp=M.gp}
   if(M.host)o.h={id:M.id,ep:M.ep,mp:M.A.mp+M.gm*10,sd:M.A.sd,lv:M.lv,el:+M.T.toFixed(3),ph:M.ph,win:M.win,r:M.roster,nb:M.ents.length-M.roster.length,b:sendBots().map(e=>[...(M.A.big?[e.i]:[]),f(e.x),f(e.y),+e.a.toFixed(2),e.w,f(e.hp),f(e.sh),e.al,e.by,shv(e)+(e.inv.cr?20:0)+(e.inv.hl>0?40:0)+(e.z?80:0)]),bs:M.bacts,bg:pack(M.bgot),wv:M.gm===3?[M.wv,M.wl,+(M.wn||0).toFixed(2)]:0}}
@@ -973,7 +973,7 @@ function move(e,dx,dy,dt){const v=e.inv,m=hyp(dx,dy);if(m>1){dx/=m;dy/=m}
  bump(e);
  const d=hyp(e.x,e.y),wr=M.A.R-20;if(d>wr){e.x*=wr/d;e.y*=wr/d}
  if(m>.1)e.walk+=dt*s*.055}
-function dash(e){const v=e.inv;if(v.cr)return;if(v.dcd<=0&&v.hl>0)stopHeal(e,'Stopped healing');if(v.dcd<=0&&e.al&&pt()>=0){v.dash=.16;v.dcd=2.2;near(e.x,e.y)&&snd('swing')}}
+function dash(e){const v=e.inv;if(v.cr)return;if(v.dcd<=0&&v.hl>0)stopHeal(e,'Stopped healing');if(v.dcd<=0&&e.al&&pt()>=0){v.dash=e.bot?.16:.215;v.dcd=2.2;near(e.x,e.y)&&snd('swing')}}
 /* a bandage takes three seconds to wind on. A hit, an attack, a dash or a weapon change stops it, and the bandage is kept */
 const HEALT=3,lowOk=w=>!!W[w].gun||w===4,crou=e=>own(e)?e.inv.cr:e.cr,healing=e=>own(e)?e.inv.hl>0:e.hl;
 function stopHeal(e,why){const v=e.inv;if(!(v.hl>0))return;v.hl=0;v.hcd=Math.max(v.hcd,1);if(e.i===M.my)tell(why)}
@@ -1587,19 +1587,46 @@ function setMap(i,quiet){i=(i+TH.length)%TH.length;if(i===mapI&&LA)return;mapI=i
 let rnd=true,lastMap=-1;const pickMap=d=>{const n=TH.length+1,i=((rnd?0:mapI+1)+d+n)%n;rnd=!i;if(i)setMap(i-1);publish(true)};
 let joinedAt=0,lastCd=-1,wantCode=false;/* a code typed before the connection was ready */
 function lobbyUI(){const f=lobbyFolk(),ld=leaderOf(f),lead=ld.me,solo=f.length<2,act=f.filter(p=>p.in&&!p.pl),busy=f.some(p=>p.pl),all=act.length>0&&act.every(p=>p.rd);
- if(!lead&&Array.isArray(ld.cf)){const q=num(ld.cf[0],0,TH.length-1)|0;if(q!==mapI)setMap(q,true);const b=String(num(ld.cf[1],0,2)|0);if($('bots').value!==b)$('bots').value=b;rnd=ld.cf[2]===1;if(gm!==4)gm=num(ld.cf[3],0,3,0)|0}showModes(lead);bxUI();
+ if(!lead&&Array.isArray(ld.cf)){const q=num(ld.cf[0],0,TH.length-1)|0;if(q!==mapI)setMap(q,true);const b=String(num(ld.cf[1],0,2)|0);if($('bots').value!==b)$('bots').value=b;rnd=ld.cf[2]===1;if(gm!==4)gm=num(ld.cf[3],0,3,0)|0}showModes(lead&&!Q);bxUI();if(f.length>=mates||now()-matesT>20000)mates=0;
  txt('mapn',rnd?'Random map':TH[mapI].n);txt('mapd',rnd?'A surprise map every match':TH[mapI].d);
- for(const k of['mprev','mnext','bots'])$(k).disabled=!lead;$('mlock').hidden=lead;
- if(ready&&all&&!busy){if(!cdAt){cdAt=now()+(solo?0:3000);lastCd=-1}}else cdAt=0;
+ for(const k of['mprev','mnext','bots'])$(k).disabled=!lead||!!Q;$('mlock').hidden=lead||!!Q;if(Q){cdAt=0;qUI();return}
+ if(ready&&all&&!busy&&!mates){if(!cdAt){cdAt=now()+(solo?0:3000);lastCd=-1}}else cdAt=0;
  let t=!ready?(gm===4?'Box!':solo?'Play':'Ready up'):cdAt?'Starting in '+Math.max(1,Math.ceil((cdAt-now())/1000)):'Ready! Waiting…';if(cdAt){const q=Math.ceil((cdAt-now())/1000);if(q!==lastCd&&q>0){lastCd=q;snd('pick')}}
  txt('start',t);$('start').classList.toggle('on',ready);$('now').hidden=!(lead&&!solo&&ready&&!cdAt&&!busy);
- if(cdAt&&now()>=cdAt&&lead){cdAt=0;startMatch();return}
+ const lk=!lead&&ready&&(peers().find(p=>p.peer===ld.peer)||{presence:{}}).presence.go==='look';if(lk)txt('start','Finding players…');if(cdAt&&now()>=cdAt&&lead&&!(mainR&&mainR.find&&!live&&now()-cdAt<7000)){cdAt=0;if(canFind())startSearch();else startMatch();return}
  const pub=party==='public';txt('ptitle',pub?'Public party':'Your party code');txt('code',pub?'OPEN':party||'····');$('copy').disabled=pub||!party;txt('pub',pub?'Make a private party':'Join the public party');$('pub').disabled=!mainR;/* the code box always takes typing, even offline */
- if(now()>noteT)txt('net',!mainR?(roomGone?'Could not reach the online service, so you can only play alone. Check your internet, then open Thornfall again.':wantCode?'Connecting… You will join '+party+' as soon as it is ready.':now()>20000?'Still connecting. If this does not change, reload the game.':'Connecting to other players…'):!live?'Joining the party…':busy?'Your party is in a match. You will join the next one.':!solo?`${f.length} in the party, ${act.filter(p=>p.rd).length} ready.`:now()-joinedAt<9000&&joinedAt&&now()-joinedAt>2500?'Nobody is in that party right now. Check the code.':pub?'Nobody else is in the public party yet.':'Send this code to your friends.')}
+ if(now()>noteT)txt('net',!mainR?(roomGone?'Could not reach the online service, so you can only play alone. Check your internet, then open Thornfall again.':wantCode?'Connecting… You will join '+party+' as soon as it is ready.':now()>20000?'Still connecting. If this does not change, reload the game.':'Connecting to other players…'):!live?'Joining the party…':mates?'Waiting for your friends to come back from the match.':busy?'Your party is in a match. You will join the next one.':!solo?`${f.length} in the party, ${act.filter(p=>p.rd).length} ready.`:now()-joinedAt<9000&&joinedAt&&now()-joinedAt>2500?'Nobody is in that party right now. Check the code.':pub?'Nobody else is in the public party yet.':'Send this code to your friends.')}
 /* a party is its own room, so matches with different codes never mix; if rooms are not offered, filter the shared one by code */
 function byCode(r,code){return{peers:()=>r.peers().filter(p=>p.sameTab||p.presence.k===code),presence:o=>r.presence({...o,k:code}),onConnection:(f,e)=>r.onConnection(f,e),onPeers:(f,e)=>r.onPeers(f,e),leave:async()=>{}}}
+/* ---------- finding a match: only players who pressed Play and are waiting ever meet here. Whoever searches first opens a room, others are sent to it, and bots fill the rest ---------- */
+let Q=null,mates=0,matesT=0;const QWAIT=15000,QCAP=24,okRoom=r=>typeof r==='string'&&/^f[a-z0-9]{7}$/.test(r),zz=ms=>new Promise(r=>setTimeout(r,ms));
+const canFind=()=>!!(mainR&&mainR.find&&live&&!M&&gm!==4),inRoom=()=>Q&&party===Q.room,newRoom=()=>'f'+Array.from(crypto.getRandomValues(new Uint8Array(7)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+const waiting=()=>lobbyFolk().filter(p=>p.in&&!p.pl&&p.rd);
+const shutFind=q=>{if(q&&q.fin){const f=q.fin;q.fin=null;f.close()}};
+function startSearch(){if(Q||!canFind())return;Q={home:party,gm,n:waiting().length,st:'look',tries:0,res:[]};publish(true);seek(Q)}
+/* a room is only handed out while there is space and time left to get in */
+function grant(q,n){if(Q!==q||q.st!=='room'||!live)return q.st==='play'||Q!==q?false:null;if(M||q.end-now()<3000)return false;const t=now();q.res=q.res.filter(r=>t-r[0]<9000);if(Math.max(waiting().length,q.n)+q.res.reduce((a,r)=>a+r[1],0)+n>QCAP)return false;q.res.push([t,n]);q.end=Math.max(q.end,t+6000);return q.room}
+async function seek(q){let r=null;q.st='look';q.fh=0;try{r=await mainR.find(q.gm,q.n,n=>grant(q,n))}catch{}if(Q!==q||M){r&&r.close&&r.close();return}
+ if(!r){noOne(q);return}if(r.host){q.fin=r;q.fh=1;q.room=newRoom()}else if(okRoom(r.go))q.room=r.go;else{noOne(q);return}
+ const old=party;q.st='hop';if(old===q.home&&q.n>1){publish(true);await zz(1300);if(Q!==q)return}enter(q)}
+function enter(q){q.st='room';q.at=q.seen=now();q.end=now()+QWAIT;q.cnt=0;setParty(q.room);publish(true)}
+/* nobody can be reached, so play right away with bots */
+function noOne(q){shutFind(q);if(party===q.home){Q=null;startMatch();return}q.st='play';q.fh=1;startMatch();if(!M)goHome(false)}
+function goHome(rdy){const q=Q;if(!q)return;Q=null;shutFind(q);if(party!==q.home){setParty(q.home);if(q.n>1){mates=q.n;matesT=now()}}ready=!!rdy;publish(true)}
+function retry(q){if(++q.tries>2){noOne(q);return}q.n=1;seek(q)}
+function mmTick(){const t=now();
+ if(!Q){if(M||!ready||!live||!mainR||!mainR.find)return;const f=lobbyFolk(),ld=leaderOf(f);if(ld.me)return;const p=peers().find(p=>p.peer===ld.peer),g=p&&p.presence.go;if(okRoom(g)){Q={home:party,gm,n:f.length,st:'hop',room:g,tries:0,res:[]};enter(Q)}return}
+ const q=Q;if(q.st==='play'){if(!M)goHome(ready);return}if(q.st!=='room')return;
+ if(M){if(M.my>=0){q.st='play';shutFind(q)}else{seenEnd=M.id;M=null;ready=true;ui();retry(q)}return}
+ if(q.fh){if(!live){if(t-q.at>14000)noOne(q);else q.end=t+QWAIT;return}const n=waiting().length;if(n>q.cnt){q.cnt=n;if(n>1)snd('pick');if(n>1&&q.end-t<4000)q.end=t+4000}if(n>=QCAP)q.end=Math.min(q.end,t+1500);
+  if(t>=q.end){shutFind(q);startMatch();if(M)q.st='play';else{const w=$('net').textContent;goHome(false);note(w)}}return}
+ if(live&&peers().some(p=>!p.sameTab&&p.presence.fh===1))q.seen=t;else if(t-q.seen>11000)retry(q)}
+setInterval(mmTick,250);
+const qLeft=()=>{if(!Q||Q.st!=='room'||!live)return null;if(Q.fh)return Math.max(0,Math.ceil((Q.end-now())/1000));const p=peers().find(p=>!p.sameTab&&p.presence.fh===1);return p?num(p.presence.ql,0,60,0)|0:null};
+function qUI(){const f=inRoom()?waiting().length:Q.n,s=qLeft();txt('ptitle','Finding players');txt('code',f+' / '+QCAP);$('copy').disabled=$('pub').disabled=true;txt('start','Cancel search');$('start').classList.add('on');$('now').hidden=!(Q.fh&&Q.st==='room'&&live);
+ if(now()>noteT)txt('net',s===null?'Looking for other players…':(f>1?`Found ${f-1} other player${f>2?'s':''}. `:'Looking for other players… ')+(+$('bots').value?`Starting in ${s}, and bots fill the empty spots.`:`Starting in ${s}.`))}
 let pTok=0,offs=[];
-async function setParty(code,joining){party=code;ready=false;cdAt=0;joinT=Date.now();joinedAt=joining?now():0;seenEnd=0;maxId=0;const tok=++pTok;try{if(location.hash!=='#party-'+code.toLowerCase())history.replaceState(null,'','#party-'+code.toLowerCase())}catch{}
+async function setParty(code,joining){const qr=!!Q&&Q.room===code;party=code;ready=qr;if(!qr)mates=0;cdAt=0;joinT=Date.now();joinedAt=joining?now():0;seenEnd=0;maxId=0;const tok=++pTok;try{if(!qr&&location.hash!=='#party-'+code.toLowerCase())history.replaceState(null,'','#party-'+code.toLowerCase())}catch{}
  if(!mainR)return;live=false;room=null;for(const f of offs)try{f()}catch{}offs=[];const old=named;named=null;try{old&&await old.leave()}catch{}if(tok!==pTok)return;let q=null;
  try{q=await mainR.join('p-'+code.toLowerCase())}catch(e){if(e&&e.code!=='not_permitted'&&e.code!=='limit_reached')try{await new Promise(r=>setTimeout(r,900));q=await mainR.join('p-'+code.toLowerCase())}catch{}}
  if(tok!==pTok){try{q&&q.leave()}catch{}return}named=q;const R_=q||byCode(mainR,code);room=R_;let off=0;const err=()=>{if(tok===pTok&&R_===q&&!(M&&M.ph==='play'))setTimeout(()=>tok===pTok&&setParty(code),1500)};
@@ -1816,12 +1843,12 @@ $('dbg').addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='`'){openDb
 addEventListener('keydown',e=>{if(e.key!=='`'||e.repeat||/^(INPUT|SELECT)$/.test(document.activeElement?.tagName)||!$('set').hidden)return;e.preventDefault();openDb($('dbg').hidden)})}
 syncW();
 try{const c=localStorage.getItem(DEVKEY);if(c)devTry(c)}catch{}
-$('start').onclick=()=>{snd('');$('cols').hidden=true;if(gm===4){ready=false;startBox(bxPick);return}ready=!ready;publish(true);if(ready)lobbyUI()};$('now').onclick=startMatch;
+$('start').onclick=()=>{snd('');$('cols').hidden=true;if(Q){goHome(false);return}if(gm===4){ready=false;startBox(bxPick);return}ready=!ready;publish(true);if(ready)lobbyUI()};$('now').onclick=()=>{if(Q){if(Q.fh&&Q.st==='room')Q.end=now()}else if(canFind()){ready=true;startSearch()}else startMatch()};
 $('again').onclick=()=>{if(M&&M.box){const i=M.box.lv+(M.box.won?1:0);startBox(i>9?9:i);return}if(M&&M.ph==='end'){maxId=Math.max(maxId,M.id);M=null;ready=true;ui();publish(true)}};
 const toLobby=()=>{if(M&&M.tut)return endTut();if(M&&M.box)return endBox();if(M){earn();seenEnd=M.id;unlock()}M=null;ready=false;ui();publish(true)};$('back').onclick=$('quit').onclick=()=>toLobby();
 $('mprev').onclick=()=>pickMap(-1);$('mnext').onclick=()=>pickMap(1);$('bots').onchange=()=>publish(true);
 $('copy').onclick=()=>{navigator.clipboard.writeText(party).then(()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy',1500)},()=>note('Your browser blocked copying. The code is '+party+'.'))};
-$('jf').onsubmit=e=>{e.preventDefault();const q=codeOk($('join').value);if(q.length<4){note('Type the 4-character code your friend sent you.');return}if(roomGone){noteT=0;note('Code '+q+' cannot work while the game is offline. Check your internet, then open Thornfall again.');noteT=now()+12000;return}if(!mainR)wantCode=true;noteT=0;$('join').value='';$('join').blur();if(q!==party.toUpperCase())setParty(q,true)};
+$('jf').onsubmit=e=>{e.preventDefault();const q=codeOk($('join').value);if(q.length<4){note('Type the 4-character code your friend sent you.');return}if(roomGone){noteT=0;note('Code '+q+' cannot work while the game is offline. Check your internet, then open Thornfall again.');noteT=now()+12000;return}if(!mainR)wantCode=true;noteT=0;$('join').value='';$('join').blur();if(Q){const o=Q;Q=null;shutFind(o)}if(q!==party.toUpperCase())setParty(q,true)};
 $('pub').onclick=()=>setParty(party==='public'?newCode():'public');
 /* ---------- the band: original 1930s style hot jazz, played with recorded instruments and pressed to a worn 78 ----------
    samples: MuseScore General soundfont (MIT licence). Each side is an mp3 with a quarter second to spare at both ends of its loop */
@@ -1902,7 +1929,7 @@ const TOUR=[
  {q:'#lvl',t:'Level up',d:'Every match gives you XP. Knockouts, a better place and winning give more, and the 3 daily challenges give extra. Each animal has its own level.'},
  {q:'#lvl',t:'Unlock skins',d:'New levels unlock skins, from Newsie at level 2 to Ink King at level 30. A skin you unlock is only for the animal you leveled up. Click here to see them and put them on.'},
  {q:'#gear',t:'Color or black and white',d:'Pick the look you like. You can change it any time in Settings, along with the view, music, sound and mouse speed.',c:1},
- {q:'#start',t:'You are ready!',d:'Press Play to start your first match. To see this again, press Tutorial under How to play. Have fun!'}];
+ {q:'#start',t:'You are ready!',d:'Press Play to find a match. The game looks for other players who are waiting too, and bots fill the empty spots. To see this again, press Tutorial under How to play. Have fun!'}];
 function showTour(i){tour=i;const q=TOUR[i];for(const e of document.querySelectorAll('.tuh'))e.classList.remove('tuh');$('tut').hidden=!q&&!(M&&M.tut);$('tuc').hidden=true;document.body.classList.toggle('touring',!!q);if(!q){tour=-1;return}
  if(q.q)document.querySelector(q.q).classList.add('tuh');txt('tun','Lobby '+(i+1)+' of '+TOUR.length);txt('tut_',q.t);txt('tud',q.d);txt('tuk','');$('tup').hidden=true;$('tuc').hidden=!q.c;$('tub').hidden=false;txt('tux',i===TOUR.length-1?'Done':'Next');$('tus').hidden=i===TOUR.length-1;tuLook();$('tux').focus({preventScroll:true})}
 const tuLook=()=>{for(const b of $('tuc').children)b.ariaPressed=String(+b.dataset.c===+COL)};
