@@ -35,7 +35,7 @@ const claim=(id,grant)=>new Promise(done=>{let end=false,shut=false;const w=new 
  const give=q=>{const g=grant(q.n);if(g===null)return;w.delete(q);try{q.c.send(g?{go:g}:{full:1})}catch{}setTimeout(()=>{try{q.c.close()}catch{}},3000)},tm=setInterval(()=>{for(const q of w)give(q)},300);
  p.on('connection',c=>{c.on('data',d=>{if(shut||!okP(d)||w.size>60)return;const q={c,n:Math.max(1,Math.min(24,d.n|0))};w.add(q);give(q);c.on('close',()=>w.delete(q))})});
  p.on('open',()=>fin({host:true,close(){if(shut)return;shut=true;clearInterval(tm);for(const q of w)try{q.c.send({full:1})}catch{}setTimeout(()=>{try{p.destroy()}catch{}},400)}}));p.on('error',e=>{if(!end)clearInterval(tm);fin(e.type)});p.on('disconnected',()=>{if(!shut&&end)setTimeout(()=>{try{!shut&&p.reconnect()}catch{}},1500)})});
-async function find(gm,n,grant){for(const s of'abc'){const id=FIND+gm+s;for(let i=0;i<3;i++){const r=await ask(id,n);if(r&&r.go)return r;if(r==='empty'){const h=await claim(id,grant);if(h&&h.host)return h;if(h!=='unavailable-id')break}else if(r==='gone')await new Promise(q=>setTimeout(q,500));else break}}return null}
+async function find(gm,n,grant){for(const s of'abc'){const id=FIND+gm+s;for(let i=0;i<3;i++){const r=await ask(id,n);if(r&&r.go)return r;if(r==='empty'){const h=await claim(id,grant);if(h&&h.host)return h;if(h!=='unavailable-id')break}else if(r==='gone'||r==='slow'&&!i)await new Promise(q=>setTimeout(q,500));else break}}return null}
 const main={find,peers:()=>[],presence:async()=>{},onPeers:()=>()=>{},onConnection:f=>{setTimeout(()=>f(true),0);return()=>{}},connected:()=>true,join:async n=>party(n.replace(/^p-/,''))};
 window.claude={use:async n=>n==='room'&&window.Peer?main:null}})();
 
