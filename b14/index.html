@@ -53,7 +53,7 @@ button.go:hover{background:#3a3a3a}
  <div class="lc" id="lmap"><div id="modes" role="group" aria-label="Game mode"></div><p id="moded"></p><h2 id="mapn">Thornwood</h2><p class="d" id="mapd"></p><div class="row"><button id="mprev" aria-label="Previous map">Back</button><button id="mnext" aria-label="Next map">Next</button></div>
   <select id="bots" aria-label="Bots"><option value="1">Easy bots</option><option value="2">Tough bots</option><option value="0">No bots</option></select><p id="mlock" hidden>The party leader picks the map.</p></div>
  <details id="lhow"><summary>How to play</summary><button id="tutgo">Tutorial</button><ul>
- <li>Click the game to look with the mouse. Esc gives the mouse back. If the view turns by itself, keep the pointer near the middle to go straight.</li><li>WASD moves, click attacks, Space dashes. The wheel, Q or number keys change weapon, and E puts on a bandage. That takes 3 seconds, and a hit or an attack stops it. Hold Shift to crouch: you move slowly and quietly, and are harder to spot and shoot. You can use guns and the slingshot while crouching, but not melee weapons or the bow. V switches between first person and third person.</li><li>Bow and slingshot: hold the click to pull back and zoom in, then let go to shoot. A full pull shoots straightest. With the bow, put the arrow tip on your target.</li><li>Found a shield? Hold the right mouse button or F to block, and click while blocking to bash.</li>
+ <li>Click the game to look with the mouse. Esc gives the mouse back. If the view turns by itself, keep the pointer near the middle to go straight.</li><li>WASD moves, click attacks, Space dashes. The wheel, Q or number keys change weapon, G drops the weapon in your hands, and R picks up one from the ground. If you are holding a weapon, R swaps it for the new one, in the same slot. E puts on a bandage. That takes 3 seconds, and a hit or an attack stops it. Hold Shift to crouch: you move slowly and quietly, and are harder to spot and shoot. You can use guns and the slingshot while crouching, but not melee weapons or the bow. V switches between first person and third person.</li><li>Bow and slingshot: hold the click to pull back and zoom in, then let go to shoot. A full pull shoots straightest. With the bow, put the arrow tip on your target.</li><li>Found a shield? Hold the right mouse button or F to block, and click while blocking to bash.</li>
  <li>On a phone, drag on the left to move and on the right to look. Hold Attack to swing and Block to raise a shield.</li><li>Stand by a crate for a moment to open it. The best ones are in the middle, indoors and under balloons.</li><li>Standing in a bush, haystack or box pile hides you until someone gets close or you attack.</li><li>Stay out of the rising ink, and run when a shadow grows under you. An anvil is on its way.</li></ul></details>
  <div id="cols" hidden></div>
  <div id="lbot"><button id="pick" aria-label="Choose your critter" aria-expanded="false"></button><button id="lvl" aria-haspopup="dialog"><span id="lvt"></span><i id="lvb"></i></button><input id="name" maxlength="14" aria-label="Your name" autocomplete="off" spellcheck="false"><button class="go" id="start">Play</button><button id="now" hidden>Start now</button></div>
@@ -61,6 +61,7 @@ button.go:hover{background:#3a3a3a}
 
 <style>
 .hud{position:fixed;pointer-events:none}
+#gwp{left:50%;bottom:196px;transform:translateX(-50%);display:flex;align-items:center;gap:9px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:5px 14px 5px 7px;font-size:17px;max-width:92vw;z-index:4}#gwp[hidden],#gwk[hidden]{display:none}#gwp.tap{pointer-events:auto;touch-action:none;padding:9px 12px;left:12px;transform:none;max-width:176px;font-size:15px}#gwp img{height:26px}#gwk{font:inherit;background:var(--ink);color:var(--paper);border-radius:7px;padding:2px 10px}
 .card{background:var(--paper);border:3px solid var(--ink);border-radius:12px;color:var(--ink)}
 #tl{left:24px;top:24px;display:flex;gap:16px;padding:7px 14px 4px}#tl b{font:400 27px Limelight,Georgia,serif;display:block;line-height:1}#tl span{font-size:14px}
 #map{right:24px;top:24px;width:136px;height:136px}
@@ -84,7 +85,7 @@ button.go:hover{background:#3a3a3a}
  <canvas class="hud" id="map" width="272" height="272"></canvas><div class="hud" id="feed" aria-live="polite"></div>
  <div class="hud big" id="ban"></div><div class="hud card" id="sub"></div>
  <div class="hud card" id="bar"><canvas id="face" width="132" height="132"></canvas><div id="mets"><div class="m" id="arm"><i></i></div><div class="m" id="hp"><i></i><b></b></div></div><div id="slots"></div></div>
- <div id="hl" hidden><span>Bandaging</span><div class="xb"><i id="hli"></i></div></div><button id="dash" class="tb" hidden>Dash</button><button id="crc" class="tb" aria-pressed="false" hidden>Crouch</button><button id="atk" class="tb" hidden>Attack</button><button id="blk" class="tb" hidden>Block</button>
+ <div id="hl" hidden><span>Bandaging</span><div class="xb"><i id="hli"></i></div></div><div id="gwp" class="hud" hidden><kbd id="gwk">R</kbd><img id="gwi" alt=""><span id="gwt"></span></div><button id="dash" class="tb" hidden>Dash</button><button id="crc" class="tb" aria-pressed="false" hidden>Crouch</button><button id="atk" class="tb" hidden>Attack</button><button id="blk" class="tb" hidden>Block</button>
 </div>
 <style>
 #gear{position:fixed;right:134px;bottom:24px;font-size:14px;padding:2px 10px 0}
@@ -116,7 +117,7 @@ body.col{--ink:#1f1512;--paper:#f3e6c8;--mid:#e3cb98;--soft:#5d4837;background:#
  <div class="sl"><label for="s-fx">Sound effects</label><output id="o-fx"></output><input type="range" id="s-fx" min="0" max="100" step="5"></div>
  <div class="sl"><label for="s-sens">Look speed</label><output id="o-sens"></output><input type="range" id="s-sens" min="25" max="250" step="5"></div>
  <label class="ck"><input type="checkbox" id="s-shake">Screen shake</label>
- <button id="dbgo">Debug panel <span class="kh">or press ` in a match</span></button>
+ <button id="dbgo" hidden>Debug panel <span class="kh">or press ` in a match</span></button>
  <button class="go" id="setx">Done</button></div></div>
 
 <style>
@@ -124,6 +125,8 @@ body.col{--ink:#1f1512;--paper:#f3e6c8;--mid:#e3cb98;--soft:#5d4837;background:#
 #dbg h2{font-size:22px}#dbg h3{margin:6px 0 0;font-size:17px;border-bottom:3px solid var(--ink)}#dbg p{margin:0;font-size:14px;line-height:1.3;color:var(--soft)}#dbg .sl label,#dbg .ck{font-size:15px}#dbg .sl input{height:26px}#dbg select{min-height:44px;width:100%;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:700 16px "Josefin Sans",Futura,sans-serif;padding:2px 8px 0}
 #dbg .row button{font-size:15px;min-height:44px;padding:2px 8px 0}
 </style>
+<style>#dvc{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 32px));background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:16px;padding:16px}#dvc[hidden],#dbgo[hidden]{display:none!important}#dvf{display:grid;gap:10px}#dvc h2{font-size:22px;margin:0}#dvc p{margin:0;font-size:15px;min-height:1.3em}#dvi{min-height:44px;width:100%;box-sizing:border-box;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:700 18px monospace;padding:2px 10px}</style>
+<div id="dvc" role="dialog" aria-label="Game maker code" hidden><form id="dvf"><h2>Game maker only</h2><label for="dvi">Type the secret code</label><input id="dvi" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"><p id="dvm" role="status"></p><div class="row"><button type="button" id="dvx">Cancel</button><button class="go">Open</button></div></form></div>
 <aside id="dbg" hidden aria-label="Debug panel"><h2>Debug panel</h2><p id="dbn"></p><div id="dbl" style="display:contents"></div>
 <div class="row"><button id="dbr">Reset all</button><button id="dbc">Copy numbers</button></div><button class="go" id="dbx">Close</button></aside>
 <style>
@@ -169,7 +172,8 @@ const SETKEY='thornfall.set',SET={col:0,music:60,fx:100,sens:100,shake:1,view:0,
 try{const q=JSON.parse(localStorage.getItem(SETKEY)||'{}');for(const k in SET)if(typeof q[k]==='number'&&isFinite(q[k]))SET[k]=q[k]}catch{}
 /* ---------- numbers from the debug panel. The ones that change the fight only count while you play without other people ---------- */
 const DBKEY='thornfall.debug',DB0={back:172,up:84,side:0,fov3:73,hand:1,shk:1,spd:1,dash:1,botspd:1,dmg:1,botdmg:1,kb:1,ink:1,god:0,freeze:0},DB={...DB0,w:{}};
-try{const q=JSON.parse(localStorage.getItem(DBKEY)||'{}');for(const k in DB0)if(typeof q[k]==='number'&&isFinite(q[k]))DB[k]=q[k];for(const i in q.w||{})if(W[i])for(const f of['d','reach','cd','kb','v'])if(W[i][f]!=null&&q.w[i]&&typeof q.w[i][f]==='number'&&isFinite(q.w[i][f]))(DB.w[i]||(DB.w[i]={}))[f]=Math.max(f==='cd'?.05:0,q.w[i][f])}catch{}
+/* saved debug numbers count only on the game maker's device, once the code is checked */
+const loadDb=()=>{try{const q=JSON.parse(localStorage.getItem(DBKEY)||'{}');for(const k in DB0)if(typeof q[k]==='number'&&isFinite(q[k]))DB[k]=q[k];for(const i in q.w||{})if(W[i])for(const f of['d','reach','cd','kb','v'])if(W[i][f]!=null&&q.w[i]&&typeof q.w[i][f]==='number'&&isFinite(q.w[i][f]))(DB.w[i]||(DB.w[i]={}))[f]=Math.max(f==='cd'?.05:0,q.w[i][f])}catch{}};
 const W0=W.map(w=>({...w})),alone=()=>!M||M.roster.length<2,G=k=>alone()?DB[k]:DB0[k],syncW=()=>W0.forEach((w,i)=>Object.assign(W[i],w,alone()?DB.w[i]:null));
 SET.music=Math.min(100,Math.max(0,SET.music));SET.fx=Math.min(100,Math.max(0,SET.fx));SET.sens=Math.min(250,Math.max(25,SET.sens));
 let COL=!!SET.col;document.body.classList.toggle('col',COL);
@@ -590,7 +594,7 @@ function begin(h,host){
  for(let i=0;i<h.r.length+h.nb;i++){const bot=i>=h.r.length,a=i/A.n*TAU-Math.PI/2,key=bot?'':h.r[i],f=folk.find(p=>p.peer===key);
   M.ents.push({i,bot,key,n:bot?BN[(i+h.sd)%BN.length]:f?f.n:'Player',c:bot?(i*3+h.sd)%8:f?f.c:0,sk:bot?((i*7+h.sd)%5<2?1+(i*5+h.sd)%12:0):f?f.sk:0,x:Math.cos(a)*A.P,y:Math.sin(a)*A.P,z:0,a:a+Math.PI,w:0,hp:100,sh:0,al:1,by:-1,seen:0,atk:-9,fl:-9,walk:0,inv:newInv(),miss:0})}
  for(const e of M.ents){e.tx=e.x;e.ty=e.y}if(M.gm===1){M.p0=Math.floor(rng(h.sd+5)()*M.ents.length);const e=M.ents[M.p0];e.z=1;e.mk=zMarks()}
- M.my=h.r.indexOf(mp);if(M.ents[M.my])look={a:M.ents[M.my].a,p:0};toast=[];slotKey='';blots=[];for(const m of puddles)m.visible=false;clearStains();syncW();fx=[];spec=0;$('feed').replaceChildren();$('end').hidden=true;ready=false;cdAt=0;if(h.mp!==mapI)setMap(h.mp,true);ui();snd('go')}
+ M.my=h.r.indexOf(mp);gwInit();if(M.ents[M.my])look={a:M.ents[M.my].a,p:0};toast=[];slotKey='';blots=[];for(const m of puddles)m.visible=false;clearStains();syncW();fx=[];spec=0;$('feed').replaceChildren();$('end').hidden=true;ready=false;cdAt=0;if(h.mp!==mapI)setMap(h.mp,true);ui();snd('go')}
 const own=e=>M&&(e.i===M.my||M.host&&e.bot);
 const inBush=e=>at(M.A.gb,e.x,e.y).some(b=>hyp(b.x-e.x,b.y-e.y)<b.r-4);
 const pt=()=>M.T-COUNT;
@@ -623,7 +627,7 @@ function publish(force){
  if(!room||!live)return;const t=now();if(!force&&t-lastSend<(M&&M.ph==='play'?66:1500))return;lastSend=t;
  const f=v=>Math.round(v),o={n:me.n,c:me.c,sk:me.sk,in:document.hidden?0:1,rd:ready?1:0,pl:M&&!M.tut&&M.ph==='play'?1:0,jt:joinT,hb:Math.floor(Date.now()/2000)%1e6,cf:[mapI,+$('bots').value,rnd?1:0,gm],v:null,s:null,g:null,h:null};
  if(M&&!M.tut&&(M.my<0||M.roster.includes(myPeer()))){const e=M.ents[M.my];
-  if(e){o.v=[M.id,f(e.x),f(e.y),+e.a.toFixed(2),e.w,f(e.hp),f(e.sh),e.al,e.by,shv(e)+(e.inv.cr?20:0)+(e.inv.hl>0?40:0)+(e.z?80:0)];o.s=M.acts;o.g=pack(M.got)}
+  if(e){o.v=[M.id,f(e.x),f(e.y),+e.a.toFixed(2),e.w,f(e.hp),f(e.sh),e.al,e.by,shv(e)+(e.inv.cr?20:0)+(e.inv.hl>0?40:0)+(e.z?80:0)];o.s=M.acts;o.g=pack(M.got);o.gd=M.gd;o.gp=M.gp}
   if(M.host)o.h={id:M.id,ep:M.ep,mp:M.A.mp+M.gm*10,sd:M.A.sd,lv:M.lv,el:+M.T.toFixed(3),ph:M.ph,win:M.win,r:M.roster,nb:M.ents.length-M.roster.length,b:sendBots().map(e=>[...(M.A.big?[e.i]:[]),f(e.x),f(e.y),+e.a.toFixed(2),e.w,f(e.hp),f(e.sh),e.al,e.by,shv(e)+(e.inv.cr?20:0)+(e.inv.hl>0?40:0)+(e.z?80:0)]),bs:M.bacts,bg:pack(M.bgot)}}
  room.presence(o).catch(()=>{})}
 const goodHost=h=>h&&typeof h==='object'&&[h.id,h.ep,h.sd,h.el,h.nb,h.lv].every(v=>typeof v==='number'&&isFinite(v)&&v>=0)&&h.id<Date.now()/1000+86400&&Array.isArray(h.r)&&h.r.length<=N&&h.r.every(x=>typeof x==='string')&&h.nb<=N-h.r.length&&Number.isInteger(h.nb)&&Number.isInteger(h.mp)&&h.mp>=0&&h.mp<30&&h.mp%10<TH.length;
@@ -644,7 +648,7 @@ function sync(){
  if(!M||M.ph!=='play')return;
  for(const e of M.ents){if(e.bot||e.i===M.my)continue;const p=ps.find(p=>p.peer===e.key),v=p&&p.presence.v;
   if(p){e.n=cleanName(p.presence.n);e.c=num(p.presence.c,0,7)|0}
-  if(Array.isArray(v)&&v[0]===M.id&&Date.now()-p.updatedAt<12000){e.miss=0;take(e,v.slice(1));hear(p.presence.s,e,'seen',()=>e);unpack(p.presence.g)}
+  if(Array.isArray(v)&&v[0]===M.id&&Date.now()-p.updatedAt<12000){e.miss=0;take(e,v.slice(1));hear(p.presence.s,e,'seen',()=>e);unpack(p.presence.g);gwHear(p.presence.gd,p.presence.gp)}
   else{e.miss=e.miss||now();if(e.al&&now()-e.miss>(M.T<14?9000:5000)){e.al=0;e.by=-3;knocked(e)}}}
  if(!M.host){const rank=ps.filter(p=>p.presence.in===1&&p.peer!==bp).map(p=>p.peer).sort().indexOf(mp);
   if(now()-M.elAt>2600+Math.max(0,rank)*1300&&!document.hidden){M.host=true;M.ep++;M.bseq=Math.max(M.bseq,M.bseen);M.bgot=[...M.taken];
@@ -679,7 +683,7 @@ function hurt(e,d,by){if(!e.al||asleep(e)||pt()<0||M.ph!=='play'||e.i===M.my&&G(
  if(M.tut)tutHurt(e,d,by);
  if(e.bot&&by>=0)e.inv.foe=by;
  if(e.hp<=.01){e.hp=0;e.al=0;e.by=by;knocked(e);publish(true)}}
-function knocked(e){e.ko=M.T;const left=survs().length;if(!e.z){M.last=e.i;const b={id:M.A.bid+e.i,x:e.x,y:e.y,tier:1,at:0,bag:1};M.A.crates.push(b);M.A.dyn.push(b)}splash(e,40);puddle(e.x,e.y,62);for(let i=0;i<5;i++){const a=Math.random()*TAU,d=30+Math.random()*45;puddle(e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,12+Math.random()*22)}
+function knocked(e){if(own(e)&&e.w&&!e.z&&!M.tut)gwPut(e.x+22,e.y+14,e.w);e.ko=M.T;const left=survs().length;if(!e.z){M.last=e.i;const b={id:M.A.bid+e.i,x:e.x,y:e.y,tier:1,at:0,bag:1};M.A.crates.push(b);M.A.dyn.push(b)}splash(e,40);puddle(e.x,e.y,62);for(let i=0;i<5;i++){const a=Math.random()*TAU,d=30+Math.random()*45;puddle(e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,12+Math.random()*22)}
  const k=M.ents[e.by],li=document.createElement('div');li.textContent=k&&k!==e?`${k.n} ${k.z?'caught':e.z?'knocked down':'knocked out'} ${e.n}`:e.by===-2?`${e.n} met an anvil`:e.by===-3?`${e.n} left the arena`:`${e.n} was lost in the ink`;
  $('feed').append(li);if($('feed').children.length>5)$('feed').firstChild.remove();setTimeout(()=>li.remove(),7000);snd('ko');
  if(k&&k.i===M.my&&k!==e){M.kos++;const kw=M.kw||(M.kw={});kw[k.w]=(kw[k.w]||0)+1;tell(k.z?'Caught one!':'Knockout!')}
@@ -729,11 +733,12 @@ function common(e,dt){const v=e.inv;for(const k of['cd','dash','dcd','hcd','fast
  if(c){if(v.oc!==c.id){v.oc=c.id;v.open=0}v.open+=dt;if(v.open>.45){v.open=0;v.oc=null;M.taken.add(c.id);(e.bot?M.bgot:M.got).push(c.id);
   const l=c.give?{...c.give}:loot(c.id,c.tier);let s=[];
   if(l.w&&v.ow.has(l.w)){l.w=0;l.band=(l.band||0)+1}
+  if(l.w&&!e.bot&&v.ow.size>=GMAX){gwPut(c.x,c.y,l.w);l.w=0}
   if(l.w){if(v.ow.size>4){const low=[...v.ow].filter(w=>w&&w!==e.w).sort((a,b)=>RANK[a]-RANK[b])[0];v.ow.delete(low)}v.ow.add(l.w);s.push(W[l.w].n);if(RANK[l.w]>RANK[e.w])e.w=l.w}
   if(l.shd&&(l.shd>=v.shd)){v.shd=l.shd;v.shp=SHP[l.shd];s.push(SHN[l.shd])}if(l.band){v.band+=l.band;s.push('Bandage')}if(l.sh){e.sh=Math.min(60,e.sh+l.sh);s.push('Armour')}if(l.fast){v.fast=14;s.push('Speed berries')}
   if(e.i===M.my){s.forEach(tell);snd('pick')}}}else{v.oc=null;v.open=0}}
 function bot(e,dt){const v=e.inv,A=M.A,t=pt();if(t<0)return;v.think-=dt;
- if(v.think<=0){v.think=.22+Math.random()*.2;const z=zoneAt(A,t+4);v.goal=null;v.tgt=null;
+ if(v.think<=0){v.think=.22+Math.random()*.2;const z=zoneAt(A,t+4);v.goal=null;v.tgt=null;if(!e.z)gwBot(e);
   const big=M.A.big,shy=!e.z&&(big?e.i%6!==0&&t<75:e.i%3!==0&&t<40),hunt=big&&t>110&&e.w&&e.i%2;let foe=null,prey=null,pd=1e9,fd=e.z?460:(M.lv===1?230:330)*(M.gm===1?1.1:t<30?.6:t<75?.8:1.15);for(const o of M.ents){if(o===e||!o.al||!foes(e,o)||asleep(o))continue;if(Math.abs(o.x-e.x)>(e.z?9e9:hunt?3500:900))continue;let d=hyp(o.x-e.x,o.y-e.y);if((e.z||hunt)&&d<pd){pd=d;prey=o}if(d>95&&inBush(o)&&M.T-o.atk>1&&v.foe!==o.i)continue;if(crou(o)&&v.foe!==o.i&&M.T-o.atk>1)d*=1.8;if(v.foe===o.i)d*=.7;if(d<fd&&los(e,o)){fd=d;foe=o}}
   let cr=null,cd=e.w?560:1700;if(!e.z)for(const c of A.crates){if(Math.abs(c.x-e.x)>2800||M.taken.has(c.id)||t<c.at||v.skip===c.id||shy&&hyp(c.x,c.y)<A.mid+50||hyp(c.x-z.x,c.y-z.y)>z.r)continue;const d=hyp(c.x-e.x,c.y-e.y)*(.8+((c.id*7+e.i*5)%10)/16);if(d<cd){cd=d;cr=c}}
   const em=embers(A,t),hot=em&&em.u<1&&em.l.find(o=>hyp(o.x-e.x,o.y-e.y)<o.r+20);
@@ -807,6 +812,33 @@ function init3(){try{R3=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catc
  sg3=SPL.map(v=>tex(v));const pg3=new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2);for(let i=0;i<150;i++){const m=new THREE.Mesh(pg3,bmat({map:sg3[i%3],transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));m.visible=false;m.renderOrder=1;sc.add(m);puddles.push(m)}
  for(let i=0;i<30;i++){const g3=new THREE.Group(),a=new THREE.Mesh(new THREE.CylinderGeometry(27,30,1,32),bmat({color:'#0e0e0e'})),b=new THREE.Mesh(new THREE.CylinderGeometry(24.5,24.5,1.02,32),bmat({color:'#f2f2f2'})),q=new THREE.Mesh(new THREE.CylinderGeometry(28.9,28.9,.26,32,1,true),bmat({color:'#dcdcdc'}));q.position.y=.02;g3.add(a,b,q);g3.visible=false;sc.add(g3);peds.push(g3)}
  const ag=new THREE.BoxGeometry(34,2.4,2.4),bg=new THREE.SphereGeometry(4,8,6);for(let i=0;i<40;i++){const m=new THREE.Mesh(i<20?ag:bg,bmat({color:'#0e0e0e'}));m.visible=false;sc.add(m);shotM.push(m)}}
+const wIcon=(c,i)=>{c.translate(i===SG?100:i?128:75,i===3?40:36);c.rotate(-Math.PI/2);i===SG?c.scale(-.48,.48):c.scale(i===3?.42:.62,i===3?.42:.62);if(i===3){c.translate(30,-120)}i?weapon(c,i):glove(c,0,0,2.6,1.57)};
+/* ---------- weapons on the ground: anyone can drop one, pick one up, or swap it for the one in their hands ---------- */
+const GWR=52,GMAX=5;let gwNow=null,gwM=[],gwT=[],gwC=null;
+function gwInit(){M.gw=new Map();M.gone=new Set();M.gd=[];M.gp=[];M.gs=0;const A=M.A,r=rng(A.sd*53+A.mp+7),n=A.big?300:70,l=[1,2,4,5,5,6,7,8,9,10,11,12,13,14,3,16];
+ for(let i=0,k=0;i<n*6&&k<n;i++){const a=r()*TAU,d=650+(A.big?500:0)+(A.R*.86-650)*Math.sqrt(r()),x=Math.round(Math.cos(a)*d),y=Math.round(Math.sin(a)*d),w=l[Math.floor(r()*l.length)],c={x,y};if(at(A.gs,x,y).some(o=>hyp(o.x-x,o.y-y)<o.r+30)||A.pond.some(o=>hyp(o.x-x,o.y-y)<o.r+20)||at(A.cg,x,y).some(o=>hyp(o.x-x,o.y-y)<90))continue;pushOut(A,c,30);if(c.x!==x||c.y!==y)continue;M.gw.set(k,{id:k,x,y,w});k++}}
+/* what I drop and take is sent as two short lists; every screen keeps its own copy of what is lying about */
+function gwPut(x,y,w){const id=(M.my+2)*1000+(M.gs=(M.gs+1)%1000),c={x,y};pushOut(M.A,c,14);const o=[id,Math.round(c.x),Math.round(c.y),w];M.gd=[...M.gd,o].slice(-24);M.gw.set(id,{id,x:o[1],y:o[2],w,t:M.T})}
+function gwTake(o){M.gw.delete(o.id);M.gone.add(o.id);M.gp=[...M.gp,o.id].slice(-40)}
+function gwHear(d,p){if(!M.gw)return;if(Array.isArray(d))for(const a of d.slice(-24)){if(!Array.isArray(a)||!Number.isInteger(a[0])||a[0]<0||a[0]>2e5||M.gone.has(a[0])||M.gw.has(a[0])||M.gw.size>900)continue;const w=num(a[3],0,SG)|0;if(!w||w===BASH)continue;M.gw.set(a[0],{id:a[0],x:num(a[1],-15e3,15e3),y:num(a[2],-15e3,15e3),w,t:M.T})}
+ if(Array.isArray(p))for(const i of p.slice(-40))if(Number.isInteger(i)&&!M.gone.has(i)){M.gone.add(i);M.gw.delete(i)}}
+function gwNear(e){let b=null,bd=GWR;if(M.gw&&e&&e.al&&!e.z&&pt()>=0)for(const o of M.gw.values()){if(Math.abs(o.x-e.x)>GWR||e.inv.ow.has(o.w))continue;const d=hyp(o.x-e.x,o.y-e.y);if(d<bd){bd=d;b=o}}return b}
+const gwRest=v=>{v.pend=null;v.draw=v.tap=0;v.cd=Math.max(v.cd,.3)};
+/* the new weapon takes the very slot of the one you hold; with bare fists it goes in an empty slot */
+function gwSwap(e){const v=e.inv,o=gwNear(e);if(!o)return;if(!e.w&&v.ow.size>=GMAX){tell('Hold the weapon you want to swap');return}
+ const old=e.w;gwTake(o);if(old)v.ow=new Set([...v.ow].map(w=>w===old?o.w:w));else v.ow.add(o.w);e.w=o.w;gwRest(v);stopHeal(e,'Stopped healing');if(old)gwPut(o.x,o.y,old);snd('pick');tell(W[o.w].n);if(M.tut)M.tut.sw=1;publish(true)}
+function gwDrop(e){const v=e.inv,w=e.w;if(!e.al||e.z||pt()<0)return;if(!w){tell('You can only drop a weapon');return}
+ const l=[...v.ow],i=l.indexOf(w);l.splice(i,1);v.ow=new Set(l);e.w=l[Math.min(i,l.length-1)]||0;gwRest(v);stopHeal(e,'Stopped healing');const c={x:e.x,y:e.y};for(let k=0;k<5;k++){const q={x:c.x+Math.cos(e.a)*9,y:c.y+Math.sin(e.a)*9},p={...q};pushOut(M.A,p,14);if(p.x!==q.x||p.y!==q.y||at(M.A.gs,q.x,q.y).some(o=>hyp(o.x-q.x,o.y-q.y)<o.r+6))break;Object.assign(c,q)}
+ gwPut(c.x,c.y,w);snd('swing');publish(true)}
+function gwBot(e){const v=e.inv;if(!M.gw||v.ow.size>=GMAX)return;const o=gwNear(e);if(!o)return;gwTake(o);v.ow.add(o.w);if(RANK[o.w]>RANK[e.w])e.w=o.w}
+function gwHud(m){const o=gwNow=m&&m.al&&M.ph==='play'?gwNear(m):null,b=$('gwp');b.hidden=!o;if(!o)return;const n=W[o.w].n,full=!m.w&&m.inv.ow.size>=GMAX;txt('gwt',full?'Hold a weapon to swap it for: '+n:m.w?'Swap '+W[m.w].n+' for '+n:'Pick up '+n);$('gwk').hidden=!!touch||full;b.classList.toggle('tap',!!touch);if(b.dataset.w!==o.w+'|'+COL){b.dataset.w=o.w+'|'+COL;$('gwi').src=ICON[o.w]}}
+$('gwp').onpointerdown=e=>{e.preventDefault();const m=mine();if(m)gwSwap(m)};
+/* each one stands up off the ground and bobs, so you can see it in the grass */
+function gwDraw(yaw){if(gwC!==COL){gwC=COL;gwT=[]}if(!gwM.length)for(let i=0;i<36;i++){const g=new THREE.Group(),a=new THREE.Mesh(new THREE.PlaneGeometry(50,24),new THREE.MeshBasicMaterial({alphaTest:.4,side:THREE.DoubleSide})),b=new THREE.Mesh(new THREE.CircleGeometry(17,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#0e0e0e',transparent:true,opacity:.3,depthWrite:false}));b.position.y=1.4;g.add(a,b);g.visible=false;sc.add(g);gwM.push(g)}
+ let n=0;if(M&&M.gw){const C=cm.position,l=[];for(const o of M.gw.values()){const d=hyp(o.x-C.x,o.y-C.z);if(d<1500)l.push([d,o])}l.sort((a,b)=>a[0]-b[0]);
+  for(const[,o]of l.slice(0,36)){const g=gwM[n++],a=g.children[0];if(!gwT[o.w])gwT[o.w]=tex(mk(300,144,c=>{c.scale(2,2);wIcon(c,o.w)}));if(a.material.map!==gwT[o.w]){a.material.map=gwT[o.w];a.material.needsUpdate=true}
+   const near=o===gwNow,drop=o.t!=null?Math.exp(-(M.T-o.t)*5)*Math.abs(Math.cos((M.T-o.t)*9))*20:0,k=near?1.22+Math.sin(beatT*8)*.06:1;g.visible=true;g.position.set(o.x,HY(o.x,o.y),o.y);a.rotation.y=yaw;a.position.y=17+Math.sin(beatT*3+o.id)*2.5+drop;a.scale.setScalar(k)}}
+ for(let i=n;i<36;i++)gwM[i].visible=false}
 /* ---------- pies: they tumble end over end and shed cream, then stick to whatever they hit, splatter and slide down ---------- */
 let pieA=[],pieW=[],pieC=null,pieK=0;const PIEN=12,SPLN=10,PIEL=7.5;
 function pieGeo(kind){const o=kind===2?1:0,Q_=[],C=[],add=(g,x,y,z,q,sy=1)=>{g=g.index?g.toNonIndexed():g;g.scale(1,sy,1).translate(x,y,z);const p=g.attributes.position,n=g.attributes.normal,c=new THREE.Color(q[kind]||'#0e0e0e');for(let i=0;i<p.count;i++){const l=n.getY(i)<-.3?.72:n.getY(i)<.35?.88:1;Q_.push(p.getX(i),p.getY(i),p.getZ(i));C.push(c.r*l,c.g*l,c.b*l)}},ball=r=>new THREE.SphereGeometry(r+o,12,9);
@@ -997,7 +1029,7 @@ if(lob){stage=stageSlots(nar);ents=stage.filter(q=>q.p).map((q,i)=>{const p=q.p,
  for(const b of bill){const u=b.material.uniforms;b.nr0=b.nr0??u.nr.value;/* a tree or rock right in front of the follow camera steps out of the way */u.nr.value=M&&TP()?Math.max(b.nr0,.36):b.nr0;u.rt.value.copy(rt);if(onBeat&&!mq.matches)u.tm.value=beatT*2.4}
  sky.position.set(cm.position.x,760,cm.position.z);crates(A,t,by);
  for(let i=0;i<N;i++){const s=entM[i],e=ents[i];s.m.visible=s.sh.visible=false;if(!e||e===eye&&!TP()||e.al===0&&T-e.ko>1.3||!lob&&hid(e,eye,T))continue;const d=hyp(e.x-cm.position.x,e.y-cm.position.z);if(d>1900)continue;s.m.visible=true;s.m.material.uniforms.dm.value=1.04-.5*Math.min(1,d/1900);s.m.material.uniforms.rt.value.copy(rt);s.sh.visible=true;const hy=HY(e.x,e.y);s.sh.position.set(e.x,3.4+hy,e.y);lie(s.sh,e.x,e.y);s.m.position.set(e.x,(e.yy||0)+hy,e.y);const zs=e.sc||1;s.m.scale.set(zs>.05?2-zs:zs,zs,1);{const q=e.rk?T-e.rk.t:9;if(q<.6&&q>=0){const p=Math.min(1,e.rk.p),a=Math.exp(-q*7)*Math.min(1,q*30),sd=e.rk.x*rt.x+e.rk.y*rt.z,fw=e.rk.x*rt.z-e.rk.y*rt.x;s.m.position.x+=e.rk.x*15*p*a;s.m.position.z+=e.rk.y*15*p*a;s.m.scale.x*=1+.22*p*a;s.m.scale.y*=1-.2*p*a;s.roll=-(sd*.5+(e.i%2?.16:-.16))*p*a*Math.cos(q*14)}else s.roll=0}if(e.yy)s.sh.position.y=e.yy+1.2;if(mineTP(e))s.m.scale.multiplyScalar(1/.72);s.m.rotation.set(0,Math.atan2(cm.position.x-e.x,cm.position.z-e.y),s.roll||0);const every=d<450?1:d<900?2:d<1300||!M||!M.A.big?4:8;if(onBeat&&nb%every===i%every||s.id!==(lob?e.peer:e)){s.id=lob?e.peer:e;paint(s,e,T)}}
- pies(dt);if(M)winds(dt);else{trails=[];stuck=[];if(trailM)trailM.visible=false}let ai=0,si=20,em=t!=null&&embers(A,t);if(M)for(const s of M.shots){if(s.w===14)continue;const q=s.w===3?ai++:si++;if(q>=(s.w===3?20:40))continue;const m=shotM[q];m.visible=true;if(s.w===3){m.scale.setScalar(s.by===M.my?1.5:1.15);m.position.set(...shotAt(s));m.rotation.set(0,-s.a,pitchOf(s))}else{m.scale.setScalar(s.w===SG?.45:1);m.position.set(s.x,Math.max(4,s.z||26),s.y);m.rotation.set(0,-s.a,0)}}if(M)for(const q of stuck){if(ai>=20)break;const m=shotM[ai++];m.visible=true;m.scale.setScalar(1.5);m.position.set(...q.q);m.rotation.set(0,-q.a,q.z-(q.q[1]<HY(q.q[0],q.q[2])+7?.35:0))}for(let i=ai;i<20;i++)shotM[i].visible=false;for(let i=si;i<40;i++)shotM[i].visible=false;
+ gwDraw(by);pies(dt);if(M)winds(dt);else{trails=[];stuck=[];if(trailM)trailM.visible=false}let ai=0,si=20,em=t!=null&&embers(A,t);if(M)for(const s of M.shots){if(s.w===14)continue;const q=s.w===3?ai++:si++;if(q>=(s.w===3?20:40))continue;const m=shotM[q];m.visible=true;if(s.w===3){m.scale.setScalar(s.by===M.my?1.5:1.15);m.position.set(...shotAt(s));m.rotation.set(0,-s.a,pitchOf(s))}else{m.scale.setScalar(s.w===SG?.45:1);m.position.set(s.x,Math.max(4,s.z||26),s.y);m.rotation.set(0,-s.a,0)}}if(M)for(const q of stuck){if(ai>=20)break;const m=shotM[ai++];m.visible=true;m.scale.setScalar(1.5);m.position.set(...q.q);m.rotation.set(0,-q.a,q.z-(q.q[1]<HY(q.q[0],q.q[2])+7?.35:0))}for(let i=ai;i<20;i++)shotM[i].visible=false;for(let i=si;i<40;i++)shotM[i].visible=false;
  ringM.forEach((r,i)=>{const o=em&&em.l[i],on=!!o&&em.u<1.25;r.visible=on&&em.u<1;anvilM[i].visible=on;if(on){r.position.set(o.x,2.8+HY(o.x,o.y),o.y);lie(r,o.x,o.y);r.scale.setScalar(.25+.75*Math.min(1,em.u));anvilM[i].position.set(o.x,HY(o.x,o.y)+Math.max(0,1-em.u)*1500,o.y);anvilM[i].rotation.y=by}});
  if(t==null)wall.visible=false;else{const z=zoneAt(A,Math.max(0,t));wall.visible=z.r>1;wall.position.set(z.x,190,z.y);wall.scale.set(z.r,1,z.r);const rp=Math.max(2,Math.round(z.r*TAU/900));TX.ink.repeat.x=rp;if(!mq.matches)TX.ink.offset.x=beatT*.02}
  for(const m of puddles)if(m.visible&&m.userData.t<.25){m.userData.t+=dt;m.scale.setScalar(m.userData.r*Math.min(1,m.userData.t*4+.1))}
@@ -1241,10 +1273,10 @@ function hud(){
  let b='',u='';const em=embers(M.A,t),dr=M.A.drops.find(d=>t>=d.at&&t<d.at+4);
  if(M.ph==='end')b='';else if(t<0){b=Math.ceil(-t);u=M.gm===1?m&&m.z?'You are the first zombie! Catch everyone.':`${M.ents[M.p0].n} is the zombie. Grab a weapon and stay away!`:'Get ready. The best loot is in the middle.'}else if(m&&m.al&&asleep(m)){b=Math.ceil(WAKE-t);u='You are the first zombie. You wake up soon.'}else if(t<1.2)b='Go!';else if(M.gm===1&&t<WAKE)u=`The zombie wakes up in ${Math.ceil(WAKE-t)}.`;else if(m&&m.al&&!m.z&&hyp(m.x-z.x,m.y-z.y)>z.r)u='You are in the ink. Get out, quick!';else if(m&&m.al&&em&&em.u<1&&em.l.some(o=>hyp(o.x-m.x,o.y-m.y)<o.r))u='Anvil above you. Move!';else if(dr)u='A balloon crate is coming down. Look up, or check the map.';
  if(m&&!m.al&&M.gm===1&&M.ph==='play'){b=m.z?'Knocked down':'You got caught!';u=`You get up as a zombie in ${Math.max(1,Math.ceil((m.z?RISE*2:RISE)-(M.T-m.ko)))}.`}else if((!m||!m.al)&&M.ph==='play'){const f=M.ents[spec];b=m?`You finished ${M.place} of ${M.ents.length}`:'';u=f?`Watching ${f.n}. ${touch?'Tap':'Click'} to switch.`:''}
- if(m&&m.al&&M.ph==='play'&&!touch&&!locked&&!lockFail)u='Click to look around with the mouse.';txt('ban',b);txt('sub',u);$('blk').hidden=!(touch&&m&&m.al&&m.inv.shd&&!two(m.w));
+ if(m&&m.al&&M.ph==='play'&&!touch&&!locked&&!lockFail)u='Click to look around with the mouse.';txt('ban',b);txt('sub',u);gwHud(m);$('blk').hidden=!(touch&&m&&m.al&&m.inv.shd&&!two(m.w));
  if(m&&m.al){if(beat%4===0&&beat!==hud.b){hud.b=beat;const c=$('face').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,132,132);c.setTransform(.92,0,0,.92,66+(M.T-m.fl<.3?Math.random()*8-4:0),80);head(c,{c:m.c,z:m.z,sk:m.sk,sw:M.T-m.atk<.3?1:0,hit:M.T-m.fl<.25,t:beatT,...wounds(m,M.T)},0,0,Math.sin(beatT*1.1)*.22,1,1,true,SKIN[m.c])}
   $('hp').firstChild.style.width=m.hp+'%';txt2($('hp').lastChild,Math.ceil(m.hp));$('arm').firstChild.style.width=m.sh/60*100+'%';
-  const ws=owned(m),k=ws+'|'+m.w+'|'+m.inv.band+'|'+m.inv.shd+'|'+Math.ceil(m.inv.shp/10);if(k!==slotKey){slotKey=k;$('slots').replaceChildren(...ws.map((w,ix)=>{const q=document.createElement('button');const im=new Image();im.src=ICON[w];im.alt='';q.append(im,`${ix+1} ${W[w].n}`);q.className=w===m.w?'on':'';q.tabIndex=-1;q.onpointerdown=e=>{e.preventDefault();m.w=w};return q}),...(m.inv.shd?[(()=>{const q=document.createElement('button'),im=new Image();im.src=SICON[m.inv.shd];im.alt='';q.append(im,two(m.w)?'Shield on back':'F Shield '+Math.ceil(m.inv.shp/SHP[m.inv.shd]*100)+'%');if(two(m.w))q.style.opacity=.5;q.tabIndex=-1;return q})()]:[]),(()=>{const q=document.createElement('button');q.style.flex='.8';q.textContent='E Heal ×'+m.inv.band;q.tabIndex=-1;q.disabled=!m.inv.band;q.onpointerdown=e=>{e.preventDefault();heal(m)};return q})())}}
+  const ws=owned(m),k=ws+'|'+m.w+'|'+m.inv.band+'|'+m.inv.shd+'|'+Math.ceil(m.inv.shp/10);if(k!==slotKey){slotKey=k;$('slots').replaceChildren(...ws.map((w,ix)=>{const q=document.createElement('button');const im=new Image();im.src=ICON[w];im.alt='';q.append(im,`${ix+1} ${W[w].n}`);q.className=w===m.w?'on':'';q.tabIndex=-1;q.onpointerdown=e=>{e.preventDefault();m.w=w};return q}),...(m.inv.shd?[(()=>{const q=document.createElement('button'),im=new Image();im.src=SICON[m.inv.shd];im.alt='';q.append(im,two(m.w)?'Shield on back':'F Shield '+Math.ceil(m.inv.shp/SHP[m.inv.shd]*100)+'%');if(two(m.w))q.style.opacity=.5;q.tabIndex=-1;return q})()]:[]),(()=>{const q=document.createElement('button');q.style.flex='.6';q.textContent=touch?'Drop':'G Drop';q.tabIndex=-1;q.disabled=!m.w;q.onpointerdown=e=>{e.preventDefault();gwDrop(m)};return q})(),(()=>{const q=document.createElement('button');q.style.flex='.8';q.textContent='E Heal ×'+m.inv.band;q.tabIndex=-1;q.disabled=!m.inv.band;q.onpointerdown=e=>{e.preventDefault();heal(m)};return q})())}}
  const c=mc,S=272,WR=M.A.R,kk=WR/6000,q=S/2/(WR+300*kk);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,S,S);c.translate(136,136);c.scale(q,q);const ci=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()};
  ci(0,0,WR+280*kk,K);ci(0,0,WR,'#f4f4f4');for(const p of M.A.hills||[]){ci(p.x,p.y,p.r,'#d8d8d8');ci(p.x,p.y,p.r*.55,'#c4c4c4')}if(M.A.tr){if(!M.A.tp){const p=M.A.tp=new Path2D();for(const l of M.A.tr)l.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y))}c.strokeStyle='#8a8a8a';c.lineWidth=95*Math.sqrt(kk);c.stroke(M.A.tp)}for(const p of M.A.pond)ci(p.x,p.y,p.r,COL&&M.A.hills?'#7fb0b8':'#bbb');for(const o of M.A.roofs){c.fillStyle='#777';c.fillRect(o.x-150,o.y-150,300,300)}for(const w of M.A.walls)if(w.bld){c.fillStyle='#9a9a9a';c.fillRect(w.x-w.hw,w.y-w.hh,w.hw*2,w.hh*2)}ci(0,0,M.A.mid+130,'#777');
  c.save();c.beginPath();c.arc(0,0,WR,0,TAU);c.clip();c.fillStyle='#0e0e0ec8';c.beginPath();c.rect(-2e4,-2e4,4e4,4e4);c.arc(z.x,z.y,Math.max(1,z.r),0,TAU,true);c.fill();c.restore();
@@ -1277,7 +1309,7 @@ function lock(){if(locked||lockFail||!cv.requestPointerLock)return;try{const p=c
 const unlock=()=>{if(document.pointerLockElement)document.exitPointerLock()};
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(!locked)ptr.down=false});
 addEventListener('keydown',e=>{if(!M||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase(),m=mine();if(M.ph==='play'&&[' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys[k]=true;if(!m||e.repeat)return;
- if(k===' ')dash(m);if(k==='e')heal(m);if(k==='v'&&M.ph==='play')setView(!SET.view);if(k==='q')swap(m,1);const l=owned(m);const dg=/^Digit[1-9]$/.test(e.code)?e.code[5]:k;if(dg>='1'&&dg<='9'&&l[dg-1]!=null)m.w=l[dg-1]});
+ if(k===' ')dash(m);if(k==='e')heal(m);if(k==='r')gwSwap(m);if(k==='g')gwDrop(m);if(k==='v'&&M.ph==='play')setView(!SET.view);if(k==='q')swap(m,1);const l=owned(m);const dg=/^Digit[1-9]$/.test(e.code)?e.code[5]:k;if(dg>='1'&&dg<='9'&&l[dg-1]!=null)m.w=l[dg-1]});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});addEventListener('blur',()=>{keys={};ptr.down=ptr.bl=false});
 addEventListener('wheel',e=>{const m=mine();if(m&&now()-(ptr.wh||0)>110){ptr.wh=now();swap(m,e.deltaY>0?1:-1)}},{passive:true});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1304,7 +1336,7 @@ $('name').value=me.n;$('name').oninput=()=>{me.n=cleanName($('name').value);save
 paints(mc);paints($('face').getContext('2d'));paints(fc);
 const showPick=()=>$('pick').replaceChildren(mk(150,150,c=>{c.translate(-53,-28);head(c,{c:me.c,sk:me.sk,sw:0},128,124,-.12,1,1,true,SKIN[me.c])}));showPick();$('pick').onclick=()=>{const h=$('cols').hidden=!$('cols').hidden;$('pick').ariaExpanded=String(!h)};
 const showCols=()=>$('cols').replaceChildren(...KIND.map((k,i)=>{const b=document.createElement('button'),v=mk(150,150,c=>{c.translate(-53,-28);head(c,{c:i,sk:me.sks[i],sw:0},128,124,-.12,1,1,true,SKIN[i])});b.append(v,window.lvTag?lvTag(i):'');b.ariaLabel=k;b.title=k;b.ariaPressed=i===me.c;b.onclick=()=>{pickAnimal(i);$('cols').hidden=true;$('pick').ariaExpanded='false';[...$('cols').children].forEach((q,j)=>q.ariaPressed=j===i);publish(true)};return b}));showCols();
-let ICON,SICON;const icons=()=>{ICON=W.map((w,i)=>mk(150,72,c=>{c.translate(i===SG?100:i?128:75,i===3?40:36);c.rotate(-Math.PI/2);i===SG?c.scale(-.48,.48):c.scale(i===3?.42:.62,i===3?.42:.62);if(i===3){c.translate(30,-120)}i?weapon(c,i):glove(c,0,0,2.6,1.57)}).toDataURL());
+let ICON,SICON;const icons=()=>{ICON=W.map((w,i)=>mk(150,72,c=>wIcon(c,i)).toDataURL());
 SICON=[0,1,2].map(i=>i?mk(100,100,c=>{c.translate(50,50);c.scale(.62,.62);shieldArt(c,i)}).toDataURL():'')};icons();
 /* ---------- the settings menu ---------- */
 document.body.classList.toggle('tp',!!SET.view);
@@ -1362,6 +1394,8 @@ addEventListener('keydown',e=>{if($('lkr').hidden)return;if(e.key==='Escape')ope
 showLvl();showPick();showCols();
 
 /* ---------- debug panel ---------- */
+let DEV=false;const DEVKEY='thornfall.dev',DEVH='200bba8cb9ab18caad7989755edf3c8eb2f16a3723816d5f0cef9b189c758b77';
+async function devTry(c){try{c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('thornfall-dev:'+c)))].map(b=>b.toString(16).padStart(2,'0')).join('');if(h!==DEVH)return false;try{localStorage.setItem(DEVKEY,c)}catch{}if(!DEV){DEV=true;loadDb();syncW();$('dbgo').hidden=false}return true}catch{return false}}
 {let wsel=2;const L=$('dbl'),saveDb=()=>{try{localStorage.setItem(DBKEY,JSON.stringify(DB))}catch{}},el=(t,o={},...k)=>{const n=Object.assign(document.createElement(t),o);n.append(...k);return n};
 const x=v=>Math.round(v*100)+'%',n0=v=>String(Math.round(v)),sec=v=>v.toFixed(2)+' s';
 let id=0;const slide=(name,a,b,st,get,set,f)=>{const i='db'+id++,o=el('output'),r=el('input',{type:'range',id:i,min:a,max:b,step:st}),show=()=>{r.value=get();o.textContent=f(get())};r.oninput=()=>{set(+r.value);saveDb();show()};show();const l=el('label',{textContent:name});l.htmlFor=i;return el('div',{className:'sl'},l,o,r)};
@@ -1375,13 +1409,16 @@ function fill(){id=0;const wp=(name,f,a,b,st,fm)=>W0[wsel][f]==null?[]:[slide(na
  h('Fighting'),D('Your strength','dmg',0,10,.1,x),D('Bot strength','botdmg',0,5,.05,x),D('Knock back','kb',0,5,.05,x),D('Ink amount','ink',0,4,.1,x),tick_('Nothing hurts me','god'),tick_('Bots stand still','freeze'),heal_,
  h('One weapon'),pick,...wp('Damage','d',0,150,1,n0),...wp('Reach','reach',20,400,2,n0),...wp('Time between hits','cd',.05,3,.05,sec),...wp('Knock back','kb',0,1500,10,n0),...wp('Shot speed','v',200,3000,20,n0),give)}
 let nt=0;const base_=()=>$('dbn').textContent=alone()?'Changes work right away and stay on this device.':'Other people are in this match, so only the camera numbers count.',note_=t=>{$('dbn').textContent=t;$('dbg').scrollTop=0;clearTimeout(nt);nt=setTimeout(base_,3500)};
-const openDb=o=>{$('dbg').hidden=!o;if(o){unlock();keys={};ptr.down=false;fill();base_();$('dbx').focus({preventScroll:true});$('dbg').scrollTop=0}else document.activeElement?.blur()};
-$('dbgo').onclick=()=>{openSet(false);openDb(true)};$('dbx').onclick=()=>openDb(false);
+const openDb=o=>{if(o&&!DEV){$('dvc').hidden=false;$('dvm').textContent='';$('dvi').value='';unlock();keys={};ptr.down=false;$('dvi').focus();return}$('dbg').hidden=!o;if(o){unlock();keys={};ptr.down=false;fill();base_();$('dbx').focus({preventScroll:true});$('dbg').scrollTop=0}else document.activeElement?.blur()};
+$('dbgo').onclick=()=>{openSet(false);openDb(true)};const shutDv=()=>{$('dvc').hidden=true;document.activeElement?.blur()};$('dvx').onclick=shutDv;$('dvf').onsubmit=async e=>{e.preventDefault();if(await devTry($('dvi').value)){shutDv();openDb(true)}else $('dvm').textContent='That code is not right.'};
+$('dvc').addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='`'){shutDv();e.preventDefault()}e.stopPropagation()});
+$('dbx').onclick=()=>openDb(false);
 $('dbr').onclick=()=>{Object.assign(DB,DB0);DB.w={};SET.fov1=110;SET.sens=100;saveSet();showSet();syncW();saveDb();fill();note_('Everything is back to normal.')};
 $('dbc').onclick=()=>{const o={fov:SET.fov1,sens:SET.sens,w:{}};for(const k in DB0)if(DB[k]!==DB0[k])o[k]=DB[k];for(const i in DB.w)o.w[W0[i].n]=DB.w[i];navigator.clipboard.writeText('Thornfall debug numbers: '+JSON.stringify(o)).then(()=>note_('Copied.'),()=>note_('Copying was blocked here.'))};
 $('dbg').addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='`'){openDb(false);e.preventDefault()}e.stopPropagation()});
 addEventListener('keydown',e=>{if(e.key!=='`'||e.repeat||/^(INPUT|SELECT)$/.test(document.activeElement?.tagName)||!$('set').hidden)return;e.preventDefault();openDb($('dbg').hidden)})}
 syncW();
+try{const c=localStorage.getItem(DEVKEY);if(c)devTry(c)}catch{}
 $('start').onclick=()=>{snd('');$('cols').hidden=true;ready=!ready;publish(true);if(ready)lobbyUI()};$('now').onclick=startMatch;
 $('again').onclick=()=>{if(M&&M.ph==='end'){maxId=Math.max(maxId,M.id);M=null;ready=true;ui();publish(true)}};
 const toLobby=()=>{if(M&&M.tut)return endTut();if(M){earn();seenEnd=M.id;unlock()}M=null;ready=false;ui();publish(true)};$('back').onclick=$('quit').onclick=()=>toLobby();
@@ -1434,13 +1471,17 @@ const TUT=[
  {t:'Open the crate for a bow',k:'Every crate can hold something different. Go and open this one.',p:'Every crate can hold something different. Go and open this one.',go:m=>tutCrate(...ahead(m,150,-.5),{w:3}),ok:m=>m.inv.ow.has(3)},
  {t:'Shoot the bow',k:'Hold the mouse button to pull back, put the arrow tip on the dummy, then let go. Hit it 2 times.',p:'Hold Attack to pull back, put the arrow tip on the dummy, then let go. Hit it 2 times.',go:(m,s)=>{m.w=3;s.n=0;s.bow=1;const d=M.ents[1];[d.x,d.y]=ahead(m,300,.1);M.tut.dum=d},ok:(m,s)=>s.n>=2,pr:s=>s.n/2},
  {t:'Change weapon',k:'Turn the mouse wheel, or press Q or a number key, to change weapon. Pick the axe.',p:'Tap the axe at the bottom of the screen to change weapon.',go:m=>{m.w=3},ok:m=>m.w===2},
- {t:'Block with a shield',k:'You have a shield now. Hold the right mouse button or F to block hits from the front.',p:'You have a shield now. Hold Block to stop hits from the front.',go:m=>{m.inv.shd=1;m.inv.shp=SHP[1];m.w=2;slotKey='';ui()},ok:(m,s)=>{s.n=(s.n||0)+(m.inv.bl?s.dt:0);return s.n>.7},pr:s=>(s.n||0)/.7},
+ {t:'Swap weapons',k:'There is a sword on the ground. Hold the axe, walk up to the sword and press R. It takes the same slot as the axe.',p:'There is a sword on the ground. Hold the axe, walk up to the sword and tap Swap. It takes the same slot as the axe.',go:m=>{m.w=2;const[x,y]=ahead(m,130,.2);M.tut.sw=0;M.gw.set(1,{id:1,x,y,w:10});M.tut.at=[x,y]},ok:m=>m.inv.ow.has(10)},
+ {t:'Drop a weapon',k:'Press G to drop the weapon in your hands. You can pick it up again with R, and so can anyone else.',p:'Tap Drop at the bottom to drop the weapon in your hands. You can pick it up again, and so can anyone else.',go:(m,s)=>{if(!m.w)m.w=owned(m).find(w=>w)||0;s.n=m.inv.ow.size},ok:(m,s)=>m.inv.ow.size<s.n},
+ {t:'Shoot the shotgun',k:'Here is a shotgun. It is strong up close and weak far away. Get near the dummy, aim and click. Hit it 2 times.',p:'Here is a shotgun. It is strong up close and weak far away. Get near the dummy, aim and tap Attack. Hit it 2 times.',go:(m,s)=>{tutGive(m,16);m.w=16;s.n=0;slotKey="";ui();const d=M.ents[1];[d.x,d.y]=ahead(m,170,.15);M.tut.dum=d},ok:(m,s)=>s.n>=2,pr:s=>s.n/2},
+ {t:'Throw a pie',k:'Pies fly slowly and drop, so aim a little high. Click to throw one at the dummy.',p:'Pies fly slowly and drop, so aim a little high. Tap Attack to throw one at the dummy.',go:(m,s)=>{tutGive(m,14);m.w=14;s.n=0;slotKey="";ui();const d=M.ents[1];[d.x,d.y]=ahead(m,170,.1);M.tut.dum=d},ok:(m,s)=>s.n>=1},
+ {t:'Block with a shield',k:'You have a shield now. Hold the right mouse button or F to block hits from the front.',p:'You have a shield now. Hold Block to stop hits from the front.',go:m=>{m.inv.shd=1;m.inv.shp=SHP[1];if(draws(m.w))m.w=owned(m).find(w=>w&&!two(w))||0;slotKey='';ui()},ok:(m,s)=>{s.n=(s.n||0)+(m.inv.bl?s.dt:0);return s.n>.7},pr:s=>(s.n||0)/.7},
  {t:'Heal',k:'You are hurt! Press E to put on a bandage. It takes 3 seconds, and attacking or getting hit stops it.',p:'You are hurt! Tap Heal to put on a bandage. It takes 3 seconds, and attacking or getting hit stops it.',go:m=>{m.hp=45;m.inv.band=Math.max(1,m.inv.band);m.inv.hcd=0},ok:m=>{if(m.hp<=45&&!m.inv.band)m.inv.band=1;return m.hp>60}},
  {t:'Crouch',k:'Hold Shift to crouch. You are slower, but harder to see and hit. Guns and the slingshot still work.',p:'Tap Crouch to get low. You are slower, but harder to see and hit. Tap it again to stand.',ok:(m,s)=>{s.n=(s.n||0)+(m.inv.cr?s.dt:0);return s.n>1},pr:s=>(s.n||0)},
  {t:'Change your view',k:'Press V to see your character from behind. Press it again to go back. Pick the one you like.',p:'You can also see your character from behind. That switch is in Settings.',go:(m,s)=>{s.v=SET.view;s.n=0},ok:(m,s)=>{s.n+=s.dt;return touch?s.n>5:!!SET.view!==!!s.v}},
  {t:'Watch the ink',k:'In a real match, ink closes in and hurts you. Stay inside the dotted circle on the map, top right. Balloon crates and anvils fall from the sky too!',p:'In a real match, ink closes in and hurts you. Stay inside the dotted circle on the map. Balloon crates and anvils fall from the sky too!',go:(m,s)=>{s.n=0},ok:(m,s)=>{s.n+=s.dt;return s.n>9},pr:s=>s.n/9}];
 function startTut(){if(M)return;tour=-1;$('tut').hidden=true;try{localStorage.setItem(TUTKEY,'1')}catch{}
- const mi=maxId,keep=[lastMap,seenEnd];begin({id:0,ep:0,sd:41,mp:0,el:COUNT,r:[myPeer()],nb:1,lv:1},true);maxId=mi;[lastMap,seenEnd]=keep;const A=M.A;M.my=0;M.tut={i:-1,cid:470,s:{},wait:0};
+ const mi=maxId,keep=[lastMap,seenEnd];begin({id:0,ep:0,sd:41,mp:0,el:COUNT,r:[myPeer()],nb:1,lv:1},true);maxId=mi;[lastMap,seenEnd]=keep;const A=M.A;M.my=0;M.gw.clear();M.tut={i:-1,cid:470,s:{},wait:0};
  A.calm=true;A.crates=[];A.cg=new Map();A.dyn=[];A.drops=[];A.kf=[{t:0,x:0,y:0,r:9e3},{t:1e5,x:0,y:0,r:9e3}];
  const m=M.ents[0],d=M.ents[1];m.x=m.tx=0;m.y=m.ty=-300;m.a=Math.PI/2;look={a:Math.PI/2,p:0};d.n='Dummy';d.c=5;d.sk=0;d.x=d.tx=170;d.y=d.ty=60;d.a=-2;tutNext();ui()}
 function tutNext(){const T=M.tut;T.i++;T.s={dt:0};T.at=T.dum=null;T.wait=0;const q=TUT[T.i],m=M.ents[0];if(!q)return endTut();if(q.go)q.go(m,T.s);showTut()}
