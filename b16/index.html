@@ -655,7 +655,7 @@ function sync(){
    for(const e of M.ents)if(e.bot){e.inv=newInv(e.w);e.x=e.tx;e.y=e.ty}}}}
 function take(e,b){const hp=num(b[4],0,100),sh=num(b[5],0,60),lost=e.hp+e.sh-hp-sh;
  e.tx=num(b[0],-15e3,15e3);e.ty=num(b[1],-15e3,15e3);e.ta=num(b[2],-9,9);e.w=num(b[3],0,SG)|0;if(e.w===BASH)e.w=0;const fl=num(b[8],0,159)|0,z=M.gm===1&&fl>=80;{const q=fl%80;e.sdv=q%20;e.cr=q/20&1;e.hl=q>=40}
- if(lost>1&&e.al){e.fl=M.T;bonk(e,lost)}if(hp>e.hp+15&&e.al)mend(e);e.hp=hp;e.sh=sh;
+ if(lost>1&&e.al){e.fl=M.T;bonk(e,lost);(e.sdv||0)>9?slapShield(e,-1):slapOn(e,(M.ents.filter(o=>o!==e&&M.T-o.atk<.5).sort((a,b)=>hyp(a.x-e.x,a.y-e.y)-hyp(b.x-e.x,b.y-e.y))[0]||{i:-1}).i)}if(hp>e.hp+15&&e.al)mend(e);e.hp=hp;e.sh=sh;
  if(e.al&&(b[6]===0||z&&!e.z)){e.al=0;e.by=num(b[7],-3,N,-1)|0;e.x=e.tx;e.y=e.ty;knocked(e)}
  if(z){e.z=1;if(!e.al&&b[6]===1)rise(e)}}
 function hear(list,o,k,who){if(!Array.isArray(list))return;for(const a of list.slice(-32)){if(!Array.isArray(a)||!(a[0]>o[k])||a[0]>1e6)continue;o[k]=a[0];const e=who(a);if(e)act(e,num(a[1],-15e3,15e3),num(a[2],-15e3,15e3),num(a[3],-9,9),num(a[4],0,SG)|0)}}
@@ -663,7 +663,7 @@ function hear(list,o,k,who){if(!Array.isArray(list))return;for(const a of list.s
 /* ---------- combat ---------- */
 const draws=w=>w===3||w===4,two=w=>draws(w)||w===SG,RELOAD=.6;/* both hands busy: bow and slingshot */
 const shv=e=>two(e.w)?0:own(e)?e.inv.shd+(e.inv.bl?10:0):e.sdv||0;/* shield carried, plus 10 while it is up */
-function guard(o,x,y,d){const v=o.inv;if(!v.bl||two(o.w)||v.shp<=0||adiff(Math.atan2(y-o.y,x-o.x),o.a)>1.15)return 1;v.shp-=d;near(o.x,o.y)&&snd('clunk');pop(o.x,o.y,'Clunk!',1);if(o.i===M.my){vm.vy+=260;shake=4}
+function guard(o,x,y,d){const v=o.inv;if(!v.bl||two(o.w)||v.shp<=0||adiff(Math.atan2(y-o.y,x-o.x),o.a)>1.15)return 1;v.shp-=d;slapShield(o,-1);pop(o.x,o.y,'Clunk!',1);if(o.i===M.my){vm.vy+=260;shake=4}
  if(v.shp<=0){v.shd=0;v.bl=0;if(o.i===M.my)tell('Your shield broke!')}return .12}
 function attack(e){const v=e.inv;if(two(e.w))v.bl=0;const wi=v.bl?BASH:e.w,w=W[wi];if(v.cd>0||!e.al||pt()<0||v.hl>0||asleep(e))return;v.cd=w.cd*(e.bot&&M.lv===1?1.7:e.bot?1.25:1);if(!e.bot&&!w.v){e.atk=M.T;e.bash=wi===BASH;e.punch=(e.punch||0)+1;snd('swing');v.pend={t:M.T+contactAt(w),wi};const f=95+30*(MASS[wi]||1);v.kx+=Math.cos(e.a)*f;v.ky+=Math.sin(e.a)*f;return}release(e,wi)}
 function release(e,wi){const w=W[wi];
@@ -678,7 +678,7 @@ function act(e,x,y,a,wi,late){const w=W[wi];if(!late){e.atk=M.T;e.bash=wi===BASH
 const shove=(o,x,y,k)=>{const d=hyp(x,y)||1;k*=G('kb');o.inv.kx=x/d*k*2.6;o.inv.ky=y/d*k*2.6};
 const power=e=>e&&e.z?(e.bot?(M.lv===1?1.5:2):2.2*G('dmg')):e&&e.bot?(M.lv===1?.45:.75)*G('botdmg'):G('dmg');
 function hurt(e,d,by){if(!e.al||asleep(e)||pt()<0||M.ph!=='play'||e.i===M.my&&G('god'))return;
- const s=Math.min(e.sh,d);e.sh-=s;e.hp-=d-s;if(d>=3){stopHeal(e,'Hit! Healing stopped');e.fl=M.T;if(e.i!==M.my)bonk(e,d);else{mark(e,d,by>=0?M.ents[by]:null);splash(e,d);for(let i=0;i<1+d/9;i++)blots.push({x:Math.random()<.5?Math.random()*.24:1-Math.random()*.24,y:Math.random()*.75,r:.07+Math.random()*.11,a:Math.random()*TAU,v:Math.random()*3|0,t:0})}near(e.x,e.y)&&snd('hit')}
+ const s=Math.min(e.sh,d);e.sh-=s;e.hp-=d-s;if(d>=3){stopHeal(e,'Hit! Healing stopped');e.fl=M.T;if(e.i!==M.my)bonk(e,d);else{mark(e,d,by>=0?M.ents[by]:null);splash(e,d);for(let i=0;i<1+d/9;i++)blots.push({x:Math.random()<.5?Math.random()*.24:1-Math.random()*.24,y:Math.random()*.75,r:.07+Math.random()*.11,a:Math.random()*TAU,v:Math.random()*3|0,t:0})}slapOn(e,by)}
  if(e.i===M.my&&d>=3)shake=8;
  if(M.tut)tutHurt(e,d,by);
  if(e.bot&&by>=0)e.inv.foe=by;
@@ -1035,7 +1035,7 @@ if(lob){stage=stageSlots(nar);ents=stage.filter(q=>q.p).map((q,i)=>{const p=q.p,
  for(const m of puddles)if(m.visible&&m.userData.t<.25){m.userData.t+=dt;m.scale.setScalar(m.userData.r*Math.min(1,m.userData.t*4+.1))}
  growStains(dt);rigOn=false;if(eye&&eye.al&&M.ph==='play'&&!TP())rig(eye,T,w,h,dt,dpr);lens(w,h,dpr);overlay(dt,eye,T,t,w,h,dpr,onBeat)}
 /* ---------- first-person weapons: solid 3D models with ink outlines, moved by simple physics ---------- */
-const VU=306,VD=420,MASS=[.5,1,1.5,.7,.6,1.3,2.1,1.1,.45,1.2,1.2,1.3,1.5,1.4,.7,1,1.7],FLEX=[0,.45,.1,0,.2,.04,.06,.12,1.15,1.25,.14,.08,.4,0,.35,0,.1];
+const VU=306,VD=420,MASS=[.5,1,1.5,.7,.6,1.3,2.1,1.1,.45,1.2,1.2,1.3,1.5,1.4,.7,1,1.7],FLEX=[0,.45,.1,0,.2,.04,.06,.12,1.15,1.25,.14,.08,.13,0,.35,0,.1];
 let vs=null,vc=null,vmat=null,vink=null,rigOn=false;const MD={};
 const VSH=`attribute vec2 g;attribute vec3 sn;attribute vec3 ca;varying vec3 cv;uniform vec2 bd;uniform vec4 wv;uniform float ol;varying vec3 n;varying vec2 q;varying vec3 e;
 void main(){vec3 p=position;float t=clamp(p.y/150.,0.,1.3);/* wv: how far it wobbles, where in the wobble, how fat the bulge is and how far up it has got */float hs=smoothstep(58.,140.,p.y),bu=(p.y-wv.w)/17.;p.xz*=1.+wv.z*exp(-bu*bu)*step(48.,p.y);p.x+=wv.x*sin(p.y*.052-wv.y)*hs;p.z+=wv.x*.6*sin(p.y*.045-wv.y*.8+1.)*hs;p.xz+=bd*t*t;vec4 m=modelViewMatrix*vec4(p,1.);n=normalize(normalMatrix*(ol>0.?sn:normal));m.xyz+=n*ol;q=g;cv=ca;e=normalize(-m.xyz);gl_Position=projectionMatrix*m;}`;
@@ -1127,7 +1127,7 @@ const swing=u=>u>=1?0:u<.16?-.38*Math.sin(u/.16*Math.PI/2):u<.36?-.38+1.38*(1-(1
 const contactAt=w=>w===W[11]?.25:clamp(w.cd*.95,.3,.6)*.27;
 function thud(o,wi,e){const m=MASS[wi]||1,a=Math.atan2(o.y-e.y,o.x-e.x);PH.hit=1;vm.stop=.045+.035*m;vm.kick=Math.min(1.5,.5+m*.4);vm.kt=0;shake=Math.max(shake,2+m*2);o.rk={t:M.T,x:Math.cos(a),y:Math.sin(a),p:.6+m*.4};
  const X=e.x+Math.cos(a)*Math.max(20,hyp(o.x-e.x,o.y-e.y)-13),Y=e.y+Math.sin(a)*Math.max(20,hyp(o.x-e.x,o.y-e.y)-13);for(let i=0;i<3+m*2.5;i++){const q=a+(Math.random()-.5)*1.7,v=60+Math.random()*150;fx.push({k:'p',ink:1,x:X,y:Y,z:34+Math.random()*14,vx:Math.cos(q)*v,vy:Math.sin(q)*v,vz:30+Math.random()*110,t:0,l:.9})}
- fx.push({k:'s',x:X,y:Y,z:40,r:Math.random()*3,t:0,l:.2,sz:.6+m*.25});whack(m);try{touch&&navigator.vibrate&&navigator.vibrate(18+m*14)}catch{}}
+ fx.push({k:'s',x:X,y:Y,z:40,r:Math.random()*3,t:0,l:.2,sz:.6+m*.25});slapMine(o,wi);try{touch&&navigator.vibrate&&navigator.vibrate(18+m*14)}catch{}}
 /* the left hand works the pump; as it comes back an empty shell jumps out to the right and tumbles away */
 const Q_=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));
 function pumpRig(g,L,gq,Z,ago,eye,D,w,hold,dpr){const tr=(PH.pm||0)*30,o=part('pump',1);o.position.copy(L(0,-tr,0));o.quaternion.copy(g.quaternion);o.scale.copy(g.scale);o.px.value=dpr;o.bend.copy(g.bend).multiplyScalar(.9);o.wave.copy(g.wave);hold(0,'grip',L(0,108-tr,-7),g.quaternion.clone().multiply(Q_(0,-1.15,0)),Z*1.06,w*.36);
@@ -1181,7 +1181,7 @@ function rig(eye,T,w,h,dt,dpr){ZB.value=eye.z?1:0;
   hold(0,'grip',L(0,-14,0),g.quaternion.clone(),S*1.08,w*.36);
   const go_=rdy<1?Math.sin(rdy*Math.PI):0;hold(1,'hook',c.clone().add(new V((15+30*go_)*S,(-7-70*go_)*S,8)),Q(-.2,-.3,.25),S,w*1.0,0)}
  else{let rot,rx,ry=.35,ox=0,oy=0,oz=0;const jab=st.s==='jab',gun=st.gun,rec=gun||wi===4?Math.exp(-ago*7)*Math.cos(ago*20)*(ago<1?1:0):0;
-  if(gun){const bg=wi===12||wi===SG,ck=bg&&ago<1.2&&(wi===12||eye.pw===SG)?(wi===SG?Math.exp(-ago*8.5)*Math.cos(Math.min(ago*11,1.9))*.95:Math.exp(-ago*5.2)*Math.cos(ago*15)):0,pm=PH.pm=wi===SG&&eye.pw===SG?pumpAt(ago):0;/* the cork gun jumps back and up, then swings down again */rot=ck*.2-pm*.16;rx=bg?ck*.72+pm*.13:rec*.3;ry=0;ox=(bg?ck*34:rec*10)*s-(nar?0:24*s)-(wi===SG?(26-pm*16)*s:0);oy=(bg?ck*-26:rec*20)*s-48*s-(wi===SG?(14+pm*20)*s:0);oz=105+(bg?ck*125+pm*26:rec*45)}
+  if(gun){const bg=wi===12||wi===SG,ck=bg&&ago<1.2&&(wi===12||eye.pw===SG)?(wi===SG?Math.exp(-ago*8.5)*Math.cos(Math.min(ago*11,1.9))*.95:Math.exp(-ago*7)*Math.cos(Math.min(ago*9,1.9))):0,pm=PH.pm=wi===SG&&eye.pw===SG?pumpAt(ago):0;/* the cork gun jumps back and up, then swings down again */rot=ck*.2-pm*.16;rx=bg?ck*.72+pm*.13:rec*.3;ry=0;ox=(bg?ck*34:rec*10)*s-(nar?0:24*s)-(wi===SG?(26-pm*16)*s:0);oy=(bg?ck*-26:rec*20)*s-48*s-(wi===SG?(14+pm*20)*s:0);oz=105+(bg?ck*125+pm*26:rec*45)}
   else if(wi===4){rot=-.12;rx=-.22+rec*.2;ry=-.25;oy=rec*20*s}
   else if(wi===14){rot=-.1-k*.2;rx=.5-pk*.9;ry=k*.4;ox=-pk*w*.08;oy=-k*h*.24-30*s+(ago>.12&&ago<st.cd*.8?260*s:0);oz=-pk*120}
   else if(jab){rot=.2-k*.55;rx=-.55-k*.62;ry=.5;ox=-k*w*.13;oy=-k*h*.16;oz=-pk*90}
@@ -1193,7 +1193,7 @@ function rig(eye,T,w,h,dt,dpr){ZB.value=eye.z?1:0;
   /* turning, stopping and hitting all swing the weight on the wrist */
   const Kw=1500/m,Cw=Math.sqrt(Kw)*1.05;let left_=D;while(left_>1e-4){const q=Math.min(left_,1/240);left_-=q;spr(PH,'rz','vz',rot+vm.x*.0035*m-side*.05*m,Kw,Cw,q);spr(PH,'rx','vx',rx+vm.y*.003*m,Kw,Cw,q);spr(PH,'tz','wz',PH.rz,430,6.5,q);spr(PH,'tx','wx',PH.rx,430,6.5,q)}
   let X=right-(nar?0:12)+bx_+ox,Y=h-low*s+by+oy;if(pk>0&&!st.v){const l=(st.s==='jab'?120:105)*S*Math.cos(PH.rx)*h/VU;[X,Y]=pull(X,Y,X+Math.sin(PH.rz)*l,Y-Math.cos(PH.rz)*l,pk*(wi===11?.3:.75))}const P=at3(X,Y,oz);
-  const g=part(wi===4?'sling':wi,1);g.position.copy(P);g.rotation.set(0,0,0);g.quaternion.setFromEuler(new THREE.Euler(PH.rx,ry,0,'XYZ')).premultiply(_q.setFromAxisAngle(new V(0,0,1),-PH.rz));const Z=gun?S*.76:S;if(gun){/* barrels aim at the crosshair, sights on top */const y=new V(0,10,-600).sub(P).normalize(),x=new V().crossVectors(y,new V(0,1,0)).normalize(),z=new V().crossVectors(x,y);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z)).multiply(Q(PH.rx,-PH.rz*.8,0))}g.scale.setScalar(Z);g.px.value=dpr;g.bend.set(clamp(PH.tz-PH.rz,-.55,.55),clamp(PH.tx-PH.rx,-.55,.55)).multiplyScalar(130*FLEX[wi]);if(wi===12||wi===SG){const q=ago<1.6&&(wi===12||eye.pw===SG)?Math.exp(-ago*3.1)*(wi===SG?.16:1):0;g.wave.set(q*21+Math.min(5,Math.abs(vm.x)*.09+Math.abs(vm.y)*.06),ago<1.6?ago*27:beatT*9,ago<.16?.75*(1-ago/.2):0,62+Math.min(1,ago/.15)*112);g.scale.y=Z*(1+(ago<1.2?Math.exp(-ago*6)*Math.sin(ago*30+.4)*(wi===SG?.05:.24):0)-(wi===SG?(PH.pm||0)*.025:0));if(wi===SG){g.wave.x=q*21;g.wave.z*=.25}}g.updateMatrixWorld();const L=(x,y,z)=>new V(x,y,z).applyMatrix4(g.matrixWorld);
+  const g=part(wi===4?'sling':wi,1);g.position.copy(P);g.rotation.set(0,0,0);g.quaternion.setFromEuler(new THREE.Euler(PH.rx,ry,0,'XYZ')).premultiply(_q.setFromAxisAngle(new V(0,0,1),-PH.rz));const Z=gun?S*.76:S;if(gun){/* barrels aim at the crosshair, sights on top */const y=new V(0,10,-600).sub(P).normalize(),x=new V().crossVectors(y,new V(0,1,0)).normalize(),z=new V().crossVectors(x,y);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z)).multiply(Q(PH.rx,-PH.rz*.8,0))}g.scale.setScalar(Z);g.px.value=dpr;g.bend.set(clamp(PH.tz-PH.rz,-.55,.55),clamp(PH.tx-PH.rx,-.55,.55)).multiplyScalar(130*FLEX[wi]);if(wi===12||wi===SG){const q=ago<1.6&&(wi===12||eye.pw===SG)?Math.exp(-ago*3.1)*(wi===SG?.16:1):0;g.wave.set(q*21+Math.min(5,Math.abs(vm.x)*.09+Math.abs(vm.y)*.06),ago<1.6?ago*27:beatT*9,ago<.16?.75*(1-ago/.2):0,62+Math.min(1,ago/.15)*112);g.scale.y=Z*(1+(ago<1.2?Math.exp(-ago*6)*Math.sin(ago*30+.4)*(wi===SG?.05:.07):0)-(wi===SG?(PH.pm||0)*.025:0));g.wave.x=q*(wi===SG?21:4.5);g.wave.z*=wi===SG?.25:.6}g.updateMatrixWorld();const L=(x,y,z)=>new V(x,y,z).applyMatrix4(g.matrixWorld);
   if(wi===14&&ago>.12&&ago<st.cd*.8)g.visible=false;
   if(wi===11){const r=rope(L(0,63,0),S,D,ago,-da*VD*.32-side*30*D,P,aim?at3(aim.x,aim.y,-30):new V(-14,8,-VD-230),struck),n=r.length;for(let i=0;i<n-2;i++){const l=part('link',i+1),d=_v.copy(r[i+1]).sub(r[i]),len=d.length();l.position.copy(r[i]).add(r[i+1]).multiplyScalar(.5);l.quaternion.setFromUnitVectors(UP,d.normalize()).multiply(_q.setFromAxisAngle(UP,i%2?1.57:.2));l.scale.set(S,Math.max(S*.75,len/13),S)}
    const b=part('ball',1),e=r[n-1];b.position.copy(e);b.quaternion.setFromUnitVectors(UP,_v.copy(r[n-2]).sub(e).normalize());const v=hyp(e.x-e.o.x,e.y-e.o.y,e.z-e.o.z),q=Math.min(.16,v*.012);b.scale.set(S*(1-q*.5),S*(1+q),S*(1-q*.5))}
@@ -1288,16 +1288,80 @@ const txt2=(e,s)=>{if(e.textContent!==String(s))e.textContent=s};
 let ac,sfxG=null;const sfx=()=>{if(!sfxG){sfxG=ac.createGain();sfxG.connect(ac.destination)}sfxG.gain.value=SET.fx/100;return sfxG};function snd(k){if(muted||!ac&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();if(!k)return;const t=ac.currentTime,S={draw:[95,170,.42,'sawtooth',.025],shoot:[520,180,.12,'triangle',.12],swing:[240,90,.1,'sine',.14],hit:[170,60,.12,'square',.09],ko:[330,70,.45,'sawtooth',.09],pick:[520,980,.14,'sine',.12],clunk:[880,240,.16,'square',.07],boom:[110,30,.5,'sawtooth',.16],go:[392,784,.4,'triangle',.12],win:[523,1046,.8,'triangle',.16]}[k],o=ac.createOscillator(),v=ac.createGain();o.type=S[3];o.frequency.setValueAtTime(S[0],t);o.frequency.exponentialRampToValueAtTime(S[1],t+S[2]);v.gain.setValueAtTime(S[4],t);v.gain.exponentialRampToValueAtTime(.001,t+S[2]);o.connect(v).connect(sfx());o.start(t);o.stop(t+S[2])}catch{}}
 
 /* a thump you can feel: a low knock under a short crack of noise */
-/* the shotgun: a deep boom, then chk-chk from the pump and the shell tinkling on the ground */
-function boomPump(v){if(muted||!ac)return;try{const t0=ac.currentTime,out=ac.createGain();out.gain.value=v*.6;out.connect(sfx());if(!fz){fz=ac.createBuffer(1,ac.sampleRate*.7|0,ac.sampleRate);const d=fz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
- const env=(t,pk,a,d)=>{const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+a+d);g.connect(out);return g},noise=(at,type,f,q,pk,d)=>{const t=t0+at,n=ac.createBufferSource(),b=ac.createBiquadFilter();n.buffer=fz;b.type=type;b.frequency.value=f;b.Q.value=q;n.connect(b).connect(env(t,pk,.002,d));n.start(t);n.stop(t+d+.03)},tone=(at,type,f0,f1,pk,d)=>{const t=t0+at,o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);o.connect(env(t,pk,.002,d));o.start(t);o.stop(t+d+.03)};
- noise(0,'lowpass',1100,.6,1.5,.3);noise(0,'bandpass',2400,.6,.7,.05);tone(0,'sine',150,38,1.1,.32);
- noise(.42,'bandpass',1700,2.2,.75,.055);tone(.43,'square',210,120,.09,.05);noise(.67,'bandpass',2500,2.2,.85,.05);tone(.68,'square',320,190,.1,.05);
- tone(1.02,'sine',2900,2700,.07,.09);tone(1.12,'sine',3300,3100,.045,.07)}catch{}}
+/* the shotgun: a hard crack, a heavy boom that rolls away with an echo, then a metal shuck-shuck and the shell bouncing */
+let crv=null;function boomPump(v){if(muted||!ac)return;try{const t0=ac.currentTime,out=ac.createGain();out.gain.value=v*.62;out.connect(sfx());if(!fz){fz=ac.createBuffer(1,ac.sampleRate*.7|0,ac.sampleRate);const d=fz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ if(!crv){crv=new Float32Array(513);for(let i=0;i<513;i++)crv[i]=Math.tanh((i/256-1)*2.6)}
+ /* the blast is pushed hard so it sounds like a gun and not like a drum; a quiet copy comes back as an echo */
+ const hot=ac.createWaveShaper(),hg=ac.createGain(),dl=ac.createDelay(.5),dg=ac.createGain(),df=ac.createBiquadFilter();hot.curve=crv;hg.gain.value=.95;hot.connect(hg).connect(out);dl.delayTime.value=.135;dg.gain.value=.24;df.type='lowpass';df.frequency.value=900;hg.connect(dl);dl.connect(df).connect(dg).connect(out);dg.connect(dl);setTimeout(()=>{try{dg.disconnect();out.disconnect()}catch{}},2200);
+ const env=(t,pk,a,d,to)=>{const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+a+d);g.connect(to);return g},
+ noise=(at,type,f0,f1,q,pk,d,a=.001,to=out)=>{const t=t0+at,n=ac.createBufferSource(),b=ac.createBiquadFilter();n.buffer=fz;n.loop=true;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(f1,t+d);n.connect(b).connect(env(t,pk,a,d,to));n.start(t,Math.random()*.3);n.stop(t+d+a+.03)},
+ tone=(at,type,f0,f1,pk,d,to=out)=>{const t=t0+at,o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);o.connect(env(t,pk,.0015,d,to));o.start(t);o.stop(t+d+.03)};
+ noise(0,'highpass',1800,900,.5,1.6,.035,.0006,hot);noise(0,'lowpass',7000,260,.6,2.2,.42,.001,hot);tone(0,'sine',175,34,1.7,.34,hot);tone(0,'triangle',92,40,.7,.2,hot);
+ noise(.05,'lowpass',650,120,.5,.42,.75,.03);
+ /* shuck back: the slide scrapes, then metal hits its stop */
+ noise(.33,'bandpass',1300,2700,1.4,.6,.085,.03);noise(.425,'bandpass',2100,1900,2.6,1.8,.045);tone(.425,'square',310,190,.13,.04);tone(.425,'sine',1480,1440,.26,.07);tone(.425,'sine',145,80,.8,.06);
+ /* and forward again, a little higher and tighter */
+ noise(.585,'bandpass',2600,1500,1.4,.56,.075,.03);noise(.67,'bandpass',3000,2700,2.6,2,.04);tone(.67,'square',430,250,.14,.035);tone(.67,'sine',2140,2080,.26,.08);tone(.67,'sine',185,95,.8,.055);
+ /* the shell bounces: tink, tink, tinktink */
+ for(const[t,g]of[[.98,.15],[1.13,.1],[1.225,.065],[1.28,.04]]){tone(t,'sine',3150+t*250,3080+t*250,g,.075);tone(t,'sine',5230,5180,g*.45,.04);tone(t,'triangle',900,700,g*.7,.025)}}catch{}}
 /* a champagne cork: a sharp crack, a hollow pop that jumps up in pitch, then a little fizz */
 let fz=null;function corkPop(v){if(muted||!ac)return;try{const t=ac.currentTime,out=ac.createGain();out.gain.value=v*.75;out.connect(sfx());if(!fz){fz=ac.createBuffer(1,ac.sampleRate*.7|0,ac.sampleRate);const d=fz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const env=(pk,a,d)=>{const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+a+d);g.connect(out);return g},noise=(type,f,q,g,len)=>{const n=ac.createBufferSource(),b=ac.createBiquadFilter();n.buffer=fz;b.type=type;b.frequency.value=f;b.Q.value=q;n.connect(b).connect(g);n.start(t);n.stop(t+len)},tone=(type,f0,f1,up,g,len)=>{const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+up);o.connect(g);o.start(t);o.stop(t+len)};
  noise('bandpass',1500,.7,env(1.3,.001,.028),.05);tone('sine',300,980,.045,env(1,.002,.12),.16);tone('triangle',150,430,.05,env(.5,.002,.1),.14);tone('sine',115,48,.09,env(.6,.002,.13),.18);noise('highpass',5200,.4,env(.085,.03,.5),.6)}catch{}}
+/* ---------- slapstick: every weapon has its own cartoon hit sound ---------- */
+const SLV={'0':0.48,'1':0.54,'2':0.42,'3':0.32,'4':0.57,'5':0.26,'6':0.38,'7':0.47,'8':0.42,'9':0.72,'10':0.61,'11':0.3,'12':0.53,'13':0.3,'14':1.34,'15':0.41,'16':0.42,'-2':0.22,'-3':0.52},slQ=[];/* SLV: volume for each, so none drowns out the rest */
+const SLAP={
+ /* fists: a quick smack and a bop */
+ 0:k=>{k.n(0,'bandpass',1900,.8,1,.035);k.t(0,'sine',430,150,.9,.1);k.t(.012,'triangle',210,80,.6,.09)},
+ /* spear: a poke, then doink */
+ 1:k=>{k.n(0,'highpass',3000,.7,.35,.02);k.t(0,'sine',380,1050,.7,.05);k.t(.055,'triangle',980,430,.8,.17,13,60)},
+ /* axe: chop into a log */
+ 2:k=>{k.n(0,'bandpass',950,1.6,1.1,.06);k.t(0,'sine',640,520,.9,.08);k.t(0,'sine',150,60,.9,.13);k.n(.07,'bandpass',2600,3,.4,.03);k.n(.11,'bandpass',2100,3,.3,.03);k.n(.16,'bandpass',2900,3,.22,.03)},
+ /* bow: thunk, then the arrow shaft wobbles like a ruler on a desk */
+ 3:k=>{k.n(0,'lowpass',1300,.8,.9,.04);k.t(0,'sine',300,110,.8,.07);k.t(.03,'triangle',165,255,.75,.5,24,55);k.t(.03,'square',165,255,.1,.38,24,55)},
+ /* slingshot: tok on a coconut */
+ 4:k=>{k.t(0,'sine',1250,1080,.9,.06);k.t(0,'sine',2350,2200,.3,.03);k.t(.075,'sine',900,1500,.35,.06)},
+ /* frying pan: a big wobbly clang */
+ 5:k=>{k.n(0,'bandpass',3200,.7,.6,.02);[[523,.6,.85],[1187,.45,.7],[1846,.32,.5],[2718,.2,.35],[3390,.12,.25]].forEach(([f,g,d])=>k.t(0,'sine',f,f*.985,g,d,7,f*.012));k.t(0,'sine',210,90,.6,.09)},
+ /* mallet: a deep bonk and a squeaky toy */
+ 6:k=>{k.n(0,'lowpass',700,.7,1,.07);k.t(0,'sine',190,42,1.1,.22);k.t(.06,'triangle',720,1650,.55,.09);k.t(.15,'triangle',1600,800,.5,.13,26,50)},
+ /* bat: crack, and up goes the slide whistle */
+ 7:k=>{k.n(0,'bandpass',2300,1.1,1.2,.025);k.t(0,'sine',860,760,.9,.06);k.t(0,'sine',220,90,.6,.08);k.t(.07,'sine',620,2150,.34,.38,9,30)},
+ /* foil: a springy little boing */
+ 8:k=>{k.n(0,'highpass',5000,.7,.4,.02);k.t(0,'sine',2450,2300,.35,.16);k.t(.01,'triangle',330,620,.75,.26,30,120)},
+ /* big fish: a wet slap that flops twice */
+ 9:k=>{k.n(0,'lowpass',3400,.6,1.2,.055);k.s(.01,350,1500,3.5,.9,.11);k.t(0,'sine',240,90,.6,.09);k.n(.13,'lowpass',2200,.6,.6,.04);k.s(.135,900,380,4,.6,.09)},
+ /* sword: shing, then a slice */
+ 10:k=>{k.s(0,1800,7500,1.6,.8,.09);k.n(.05,'bandpass',1300,.9,.9,.04);k.t(.05,'sine',260,110,.6,.08);[[2093,.24],[3322,.18],[4710,.1]].forEach(([f,g])=>k.t(.02,'sine',f,f*1.01,g,.4,6,f*.004))},
+ /* ball and chain: a bowling ball to the head, and the chain rattles after it */
+ 11:k=>{k.t(0,'sine',150,38,1.2,.28);k.n(0,'lowpass',900,.7,1,.06);[[392,.4],[905,.24],[1410,.14]].forEach(([f,g])=>k.t(0,'sine',f,f*.98,g,.4,5,4));for(let i=0;i<6;i++)k.t(.1+i*.043,'triangle',2300+(i*977%900),2100+(i*977%900),.22-i*.025,.035)},
+ /* cork gun: tok, then the cork whizzes off */
+ 12:k=>{k.t(0,'sine',500,1150,1,.045);k.n(0,'bandpass',1500,1,.7,.025);k.t(.05,'sine',2300,420,.4,.33,14,45)},
+ /* punch gun: a boxing glove on a spring */
+ 13:k=>{k.n(0,'lowpass',1500,.7,1.1,.05);k.t(0,'sine',240,60,1.1,.14);k.t(.05,'triangle',150,420,.8,.5,17,95);k.t(.05,'sine',300,840,.25,.4,17,190)},
+ /* pies: splat, and a clown horn */
+ 14:k=>{k.s(0,1600,320,1.4,1,.14);for(const[t,a,b,d]of[[.1,300,310,.1],[.23,238,226,.17]]){k.t(t,'sawtooth',a,b,.3,d,0,0,1100);k.t(t,'square',a*1.5,b*1.5,.12,d,0,0,1500)}},
+ /* shield bash: a trash can lid */
+ 15:k=>{k.n(0,'bandpass',1100,.8,.9,.05);k.t(0,'sine',170,70,.8,.12);[[340,.5],[611,.4],[987,.3],[1523,.2]].forEach(([f,g])=>k.t(0,'triangle',f,f*.97,g,.24,19,f*.02))},
+ /* shotgun: a thump and a rattle of pellets */
+ 16:k=>{k.t(0,'sine',210,55,1,.15);k.n(0,'lowpass',1700,.7,.9,.05);for(let i=0;i<6;i++)k.t(.02+i*.027,'sine',1500-(i*613%800),900,.42-i*.04,.028)},
+ /* an anvil */
+ '-2':k=>{k.t(0,'sine',120,36,1.2,.3);[[740,.6],[1130,.5],[2210,.35],[3480,.2]].forEach(([f,g])=>k.t(0,'sine',f,f*.995,g,.9,5,2));k.n(0,'bandpass',2800,.8,.8,.02)},
+ /* blocked: ting off the shield */
+ '-3':k=>{k.n(0,'bandpass',2400,1,.6,.02);[[880,.5],[1410,.36],[2390,.2]].forEach(([f,g])=>k.t(0,'triangle',f,f*.96,g,.22,22,f*.02))}};
+function slap(w,v){if(muted||!ac||v<=.02)return;const t0=ac.currentTime;while(slQ.length&&t0-slQ[0]>.12)slQ.shift();if(slQ.length>=5)return;slQ.push(t0);try{
+ if(!fz){fz=ac.createBuffer(1,ac.sampleRate*.7|0,ac.sampleRate);const d=fz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const id=SLAP[w]?w:0,out=ac.createGain(),R=.94+Math.random()*.12;out.gain.value=v*(SLV[id]||.3);out.connect(sfx());
+ const env=(t,pk,a,d)=>{const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+a+d);g.connect(out);return g};
+ const nz_=(at,type,f0,f1,q,pk,d)=>{const t=t0+at,n=ac.createBufferSource(),b=ac.createBiquadFilter();n.buffer=fz;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f0*R,t);if(f1!==f0)b.frequency.exponentialRampToValueAtTime(f1*R,t+d);n.connect(b).connect(env(t,pk,.002,d));n.start(t,Math.random()*.3);n.stop(t+d+.03)};
+ SLAP[id]({n:(at,type,f,q,pk,d)=>nz_(at,type,f,f,q,pk,d),s:(at,f0,f1,q,pk,d)=>nz_(at,'bandpass',f0,f1,q,pk,d),
+  t:(at,type,f0,f1,pk,d,vr,vd,lp)=>{const t=t0+at,o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0*R,t);o.frequency.exponentialRampToValueAtTime(f1*R,t+d);let e=env(t,pk,.003,d);if(lp){const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.value=lp;b.connect(e);e=b}o.connect(e);if(vr){const l=ac.createOscillator(),g=ac.createGain();l.frequency.value=vr;g.gain.setValueAtTime(vd,t);g.gain.linearRampToValueAtTime(vd*.2,t+d);l.connect(g).connect(o.frequency);l.start(t);l.stop(t+d+.03)}o.start(t);o.stop(t+d+.03)}})}catch{}}
+const slVol=(o,by)=>o.i===M.my||by===M.my?1:clamp(1-hyp(o.x-cam.x,o.y-cam.y)/750,0,.7);
+/* which weapon was it? The blow this screen just saw, or else what the attacker holds */
+function slapOn(o,by){const k=by>=0?M.ents[by]:null,w=by===-2?-2:M.T-(o.ht??-9)<.7?o.hw:k?(k.bash?BASH:k.w):0;if(o.sw===w&&M.T<(o.snT??-9))return;o.sw=w;o.snT=M.T+.1;slap(w,slVol(o,by))}
+function slapShield(o,by){if(M.T<(o.sbT??-9))return;o.sbT=M.T+.12;slap(-3,slVol(o,by))}
+/* your own blow sounds the moment it lands; the news from the other side does not repeat it */
+function slapMine(o,wi){if((own(o)?o.inv.bl:(o.sdv||0)>9)&&!two(o.w)){slapShield(o,M.my);return}o.sw=wi;o.snT=M.T+.6;slap(wi,1)}
 let nz=null;function whack(m){if(muted||!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(190-m*35,t);o.frequency.exponentialRampToValueAtTime(42,t+.13+m*.05);g.gain.setValueAtTime(.34,t);g.gain.exponentialRampToValueAtTime(.001,t+.17+m*.06);o.connect(g).connect(sfx());o.start(t);o.stop(t+.35);if(!nz){nz=ac.createBuffer(1,ac.sampleRate*.12|0,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3}const n=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();n.buffer=nz;f.type='lowpass';f.frequency.value=2600-m*600;v.gain.value=.3;n.connect(f).connect(v).connect(sfx());n.start(t)}catch{}}
 
 /* ---------- input: mouse look with pointer lock, or steering by cursor where the browser refuses it ---------- */
