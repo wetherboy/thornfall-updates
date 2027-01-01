@@ -26,7 +26,7 @@ const cv=document.getElementById('intro'),c=cv.getContext('2d'),K='#111',P='#e9e
 let W=0,H=0,D=1,t=0,last=0,fr=-1,wx=0,wy=0,fl=1,end=0,dust=[],scr=[];
 const grain=[0,1,2].map(()=>{const g=document.createElement('canvas');g.width=g.height=180;const q=g.getContext('2d'),d=q.createImageData(180,180);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=26}q.putImageData(d,0,0);return g});
 /* the title card is in color only when the game is */
-try{if(!JSON.parse(localStorage.getItem('thornfall.set')||'{}').col)cv.style.filter='grayscale(1) contrast(1.12)'}catch{cv.style.filter='grayscale(1) contrast(1.12)'}
+try{if(JSON.parse(localStorage.getItem('thornfall.set')||'{}').col===0)cv.style.filter='grayscale(1) contrast(1.12)'}catch{}
 /* the studio film, always black and white: an ACTION board snaps, then the view pulls back to the sun going down by the lighthouse */
 const SN=1.25,PU=1.6,PD=1.75,NM=PU+1.05,DONE=7.1,HOLD=.55,G=['#151515','#3a3a3a','#6b6a66','#9a9893','#c9c7c0','#f4f2ea'];
 const lay=()=>{D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D};
@@ -151,37 +151,44 @@ function button(x,s){const g=still?1:(x-TI.BTN)/.34;if(g<=0)return;const h=Math.
  q=-(ws.reduce((a,b)=>a+b,0)-sp)/2;for(let i=0;i<5;i++){const hop=TI.hov&&!still?Math.max(0,Math.sin((x/TI.BEAT/2-i*.12)*TAU))*z*.09:0;c.fillStyle='#fbf4dc';c.fillText(L[i],q,y0+z*.35-hop);q+=ws[i]}
  c.restore()}
 const FINE=()=>{if(!ac||!sg||!nb)return;/* a boxing bell: ding ding! */const T=ac.currentTime;for(const u of[0,.17])for(const[f,v,l]of[[1180,.3,.9],[1770,.14,.6],[2960,.16,.45],[4310,.08,.25]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,T+u);g.gain.exponentialRampToValueAtTime(.0006,T+u+l);o.connect(g).connect(sg);o.start(T+u);o.stop(T+u+l)}};
-function fight(){if(end||!TI.at||t-TI.at<.5)return;end=t;TI.dn=false;FINE();if(TI.b){TI.b.remove();TI.b=null}if(mg)mg.gain.setTargetAtTime(0,ac.currentTime+.1,.2)}
+function fight(){if(end||!TI.at||t-TI.at<.5)return;end=t;TI.dn=false;FINE();/* let the game's own sound begin while this click still counts */try{snd('')}catch{}if(TI.b){TI.b.remove();TI.b=null}if(mg)mg.gain.setTargetAtTime(0,ac.currentTime+.1,.2)}
 /* the band. Two opening bars are heard once: one clean hit as the name lands, then the bass walks in. After that the tune goes round */
 let mg=null,rec=null,recW=false;
 function band(x){if(!ac||ac.state!=='running'||mg||end)return;if(!rec){if(!recW&&typeof SIDES!=='undefined'&&SIDES.title){recW=true;const q=atob(SIDES.title[1]),b=new Uint8Array(q.length);for(let i=0;i<q.length;i++)b[i]=q.charCodeAt(i);ac.decodeAudioData(b.buffer,z=>{rec=z},()=>{})}return}
  if(!TI.at||x<TI.RING&&!still)return;let v=60;try{const q=JSON.parse(localStorage.getItem('thornfall.set')||'{}');if(typeof q.music==='number')v=q.music}catch{}
  const T=ac.currentTime,L=SIDES.title[0],n=ac.createBufferSource(),up=x<TI.HIT-.02?TI.HIT-x:0;mg=ac.createGain();mg.gain.value=.36*v/60;n.buffer=rec;n.loop=true;n.loopStart=.25+TI.BEAT*8;n.loopEnd=.25+L;n.connect(mg).connect(ac.destination);n.start(T+up,.25);if(!up)TI.HIT0=x}
-I.TI=TI;I.snd=()=>[!!ac,ac&&ac.state,!!rec,!!mg,mg&&+mg.gain.value.toFixed(2)];
+I.TI=TI;I.gate=()=>gate;I.snd=()=>[!!ac,ac&&ac.state,!!rec,!!mg,mg&&+mg.gain.value.toFixed(2)];
 /* sound, where the page is allowed to make some: projector, count beeps and a scratching pen */
-let ac=null,nb=null,sg=null,tick_=0,snap=0,bell_=0,sea=null;function hear(g){try{const q=JSON.parse(localStorage.getItem('thornfall.set')||'{}'),v=typeof q.fx==='number'?q.fx/100:1;if(!v)return;ac=new(window.AudioContext||webkitAudioContext)();if(g&&ac.state!=='running')ac.resume();else if(ac.state!=='running'){ac.close();ac=null;return}sg=ac.createGain();sg.gain.value=.55*v;sg.connect(ac.destination);nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;/* waves rolling in and out: soft noise that swells */
+let ac=null,nb=null,sg=null,tick_=0,snap=0,bell_=0,sea=null;function hear(g){try{const q=JSON.parse(localStorage.getItem('thornfall.set')||'{}'),v=typeof q.fx==='number'?q.fx/100:1;if(!v)return;ac=new(window.AudioContext||webkitAudioContext)();if(g&&ac.state!=='running')ac.resume();sg=ac.createGain();sg.gain.value=.55*v;sg.connect(ac.destination);nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;/* waves rolling in and out: soft noise that swells */
  const n=ac.createBufferSource(),lo=ac.createBiquadFilter(),sw=ac.createGain(),o=ac.createOscillator(),og=ac.createGain();n.buffer=nb;n.loop=true;n.playbackRate.value=.55;lo.type='lowpass';lo.frequency.value=620;sw.gain.value=.6;o.frequency.value=.27;og.gain.value=.38;o.connect(og).connect(sw.gain);sea=ac.createGain();sea.gain.value=0;n.connect(lo).connect(sw).connect(sea).connect(sg);n.start();o.start()}catch{ac=null}}
-function noise(){if(!ac)return;const T=ac.currentTime;while(tick_<wall+.05){tick_=Math.max(tick_,wall-.05)+1/15;const n=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();n.buffer=nb;b.type='bandpass';b.frequency.value=1500+Math.random()*500;b.Q.value=2;g.gain.setValueAtTime(.07,T);g.gain.exponentialRampToValueAtTime(.0008,T+.03);n.connect(b).connect(g).connect(sg);n.start(T,Math.random()*.8,.04)}
+function noise(){if(!ac||ac.state!=='running')return;const T=ac.currentTime;while(tick_<wall+.05){tick_=Math.max(tick_,wall-.05)+1/15;const n=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();n.buffer=nb;b.type='bandpass';b.frequency.value=1500+Math.random()*500;b.Q.value=2;g.gain.setValueAtTime(.07,T);g.gain.exponentialRampToValueAtTime(.0008,T+.03);n.connect(b).connect(g).connect(sg);n.start(T,Math.random()*.8,.04)}
  if(!snap&&t>=SN){snap=1;if(t<SN+.3){/* two boards of wood hitting: a hard crack with a short knock under it */for(const[f,Q,v,l]of[[2300,.7,1.5,.05],[1150,2.5,1.3,.09],[520,4,1,.12]]){const n=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();n.buffer=nb;b.type='bandpass';b.frequency.value=f;b.Q.value=Q;g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.001,T+l);n.connect(b).connect(g).connect(sg);n.start(T,Math.random()*.7,l+.02)}}}
  sea.gain.setTargetAtTime(t>PU?.75:0,T,.5);
  if(!bell_&&t>=NM){bell_=1;if(t<NM+.4)for(const u of[0,.42])for(const[f,v,l]of[[784,.13,1.9],[1568,.05,1.1],[2110,.035,.7]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,T+u);g.gain.linearRampToValueAtTime(v,T+u+.006);g.gain.exponentialRampToValueAtTime(.0005,T+u+l);o.connect(g).connect(sg);o.start(T+u);o.stop(T+u+l)}}}
 function shut(){if(I.over)return;I.over=true;I.busy=false;cv.remove();if(TI.b)TI.b.remove();removeEventListener('keydown',skip,true);removeEventListener('resize',lay);if(ac){const a=ac;setTimeout(()=>{try{a.close()}catch{}},900);/* the press that closed this also lets the game itself make sound */try{snd('')}catch{}}for(const f of I.q)try{f()}catch(e){console.error(e)}}
-const skip=e=>{if(e.type==='keydown'){if(e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return}if(!I.ready||end)return;if(!ac)hear(1);else if(ac.state==='suspended')ac.resume();
+const skip=e=>{if(e.type==='keydown'){if(e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return}if(!I.ready||end)return;if(!ac)hear(1);else if(ac.state!=='running')ac.resume();
+ /* a browser that keeps pages silent until a click: this one starts the show */if(gate===1){gate=2;return}
  /* the first press skips the studio card, then the title waits for FIGHT */
  if(!TI.at)TI.at=t;else if(e.type==='keydown'&&(e.key==='Enter'||e.key===' '))fight()};
+/* browsers allow no sound before the first click, so there the open board waits for it. The app goes straight on */
+let gate=0;const mute=()=>!!ac&&ac.state!=='running';
+function ask(){const s=Math.max(20,Math.min(W*.062,H*.05)),tx=(matchMedia('(pointer:coarse)').matches?'TAP':'CLICK')+' TO START',sp=s*.14,k=still?1:1+Math.sin(wall*4)*.035;c.save();c.setTransform(D,0,0,D,0,0);c.translate(W/2,H-s*2);c.scale(k,k);c.font=`700 ${s}px "Josefin Sans",Futura,sans-serif`;c.textAlign='left';c.textBaseline='alphabetic';let w=-sp;for(const a of tx)w+=c.measureText(a).width+sp;const pw=w+s*2.4,ph=s*2.1;
+ c.beginPath();c.moveTo(-pw/2+ph/2,-ph/2);c.arc(pw/2-ph/2,0,ph/2,-Math.PI/2,Math.PI/2);c.arc(-pw/2+ph/2,0,ph/2,Math.PI/2,Math.PI*1.5);c.closePath();c.fillStyle='#f4f2ea';c.fill();c.lineWidth=s*.24;c.strokeStyle=K;c.stroke();c.fillStyle=K;let x=-w/2;for(const a of tx){c.fillText(a,x,s*.34);x+=c.measureText(a).width+sp}c.restore()}
+for(const k of['pointerup','click','touchend'])addEventListener(k,()=>{if(!I.over&&gate!==1&&mute())ac.resume()},true);
 function frame(n){try{step(n)}catch(e){console.error(e);shut()}}
 function step(n){if(I.over)return;const d=last?Math.min(end?.25:.1,(n-last)/1000):0;last=n;t+=d;wall+=d;
  /* the board waits, open, until the game behind is loaded, so the film never stutters */
- if(!I.ready&&t>HOLD&&n<15e3)t=Math.min(t,HOLD);if(still&&t<NM+1.5&&I.ready)t=NM+1.5;if(!TI.at&&t>DONE)TI.at=t;const tt=TI.at?t-TI.at:0;if(I.ready)band(tt);const x=end?t-end:0;
+ if(!I.ready&&t>HOLD&&n<15e3)t=Math.min(t,HOLD);if(I.ready&&!gate&&t>=HOLD)gate=mute()&&!TI.at?1:2;
+ if(gate===1){t=Math.min(t,HOLD);if(!mute())gate=2;else try{for(const p of navigator.getGamepads())if(p&&p.buttons.some(b=>b.pressed))gate=2}catch{}}if(still&&t<NM+1.5&&gate===2)t=NM+1.5;if(!TI.at&&t>DONE)TI.at=t;const tt=TI.at?t-TI.at:0;if(I.ready)band(tt);const x=end?t-end:0;
  if(x<.55){c.setTransform(D,0,0,D,wx*D,wy*D);if(TI.at&&(tt>=TI.RING||still))title(tt);else studio();
-  film();
+  film();if(gate===1)ask();
   if(TI.at&&tt<TI.RING&&!still){c.fillStyle='#000';c.beginPath();c.rect(0,0,W,H);c.arc(W/2,H/2,Math.hypot(W,H)/2*(1-ez(cl(tt/.32,0,1))),0,TAU,true);c.fill()}
   if(end){const r=Math.hypot(W,H)/2*(1-ez(cl(x/.5,0,1)));c.fillStyle='#000';c.beginPath();c.rect(0,0,W,H);c.arc(W/2,H/2,Math.max(0,r),0,TAU,true);c.fill()}}
  else{/* the black opens like an old cartoon iris, onto the lobby */const r=Math.hypot(W,H)/2*ez(cl((x-.62)/.65,0,1));c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,W,H);c.fillStyle='#000';c.beginPath();c.rect(0,0,W,H);c.arc(W/2,H/2,Math.max(.01,r),0,TAU,true);c.fill();if(x>1.3){shut();return}}
  I.busy=!end||x<.45;
  if(!TI.at)noise();else if(sea)sea.gain.setTargetAtTime(0,ac.currentTime,.12);requestAnimationFrame(frame)}
 I.at=()=>[+t.toFixed(2),DONE,!!end,TI.at?+(t-TI.at).toFixed(2):-1];addEventListener('keydown',skip,true);cv.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();skip(e)});addEventListener('resize',lay);lay();hear();requestAnimationFrame(frame);
-/* whatever goes wrong, the game is never left hidden */setTimeout(()=>{if(!TI.at)shut()},45e3)})();
+/* whatever goes wrong, the game is never left hidden */const late=()=>{if(I.over||TI.at)return;if(gate===1)setTimeout(late,45e3);else shut()};setTimeout(late,45e3)})();
 </script>
 <canvas id="game" aria-label="Game arena"></canvas><canvas id="fx" aria-hidden="true"></canvas>
 
@@ -430,7 +437,7 @@ const hyp=Math.hypot,now=()=>performance.now();
 const adiff=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
 
 /* ---------- settings, remembered on this device ---------- */
-const SETKEY='thornfall.set',SET={vv:100,vs:0,vt:0,col:0,music:60,fx:100,sens:100,shake:1,view:0,fov1:110,rum:1};
+const SETKEY='thornfall.set',SET={vv:100,vs:0,vt:0,col:1,music:60,fx:100,sens:100,shake:1,view:0,fov1:110,rum:1};
 try{const q=JSON.parse(localStorage.getItem(SETKEY)||'{}');for(const k in SET)if(typeof q[k]==='number'&&isFinite(q[k]))SET[k]=q[k]}catch{}
 /* ---------- numbers from the debug panel. The ones that change the fight only count while you play without other people ---------- */
 const DBKEY='thornfall.debug',DB0={back:172,up:84,side:0,fov3:73,hand:1,shk:1,spd:1,dash:1,botspd:1,dmg:1,botdmg:1,kb:1,ink:1,god:0,freeze:0},DB={...DB0,w:{}};
